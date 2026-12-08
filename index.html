@@ -803,6 +803,32 @@ function chartSVG(pts,unit){
  let path=pts.map((q,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(q.y).toFixed(1)).join(' ');
  return '<svg class="chart" viewBox="0 0 '+W+' '+H+'"><text x="2" y="'+(Y(mx)+4)+'" font-size="10" fill="currentColor" opacity=".6">'+Math.round(mx)+'</text><text x="2" y="'+(Y(mn)+4)+'" font-size="10" fill="currentColor" opacity=".6">'+Math.round(mn)+'</text><line x1="'+p+'" x2="'+W+'" y1="'+(H-18)+'" y2="'+(H-18)+'" stroke="currentColor" opacity=".15"/><path d="'+path+'" fill="none" stroke="var(--ac)" stroke-width="2.5" stroke-linejoin="round"/>'+pts.map((q,i)=>'<circle cx="'+X(i)+'" cy="'+Y(q.y)+'" r="3.5" fill="var(--ac)"/>').join('')+'<text x="'+p+'" y="'+(H-3)+'" font-size="10" fill="currentColor" opacity=".6">'+pts[0].l+'</text><text x="'+W+'" y="'+(H-3)+'" font-size="10" text-anchor="end" fill="currentColor" opacity=".6">'+pts[pts.length-1].l+'</text></svg><small>'+unit+'</small>';
 }
+function sessE1(sess,id){const d=E.doneSets(sess.ex[id]);return d.length?Math.max(...d.map(z=>E.e1(z.w,z.r,z.rir))):null}
+function prevE1(id,date,excl){for(const x of sessionsSorted()){if(!x.done||x.id===excl||x.date>=date||!x.ex[id])continue;const e=sessE1(x,id);if(e)return {e,x};}return null}
+function perfIndex(sess){const r=[];for(const id in sess.ex){const e=sessE1(sess,id);if(!e)continue;const pv=prevE1(id,sess.date,sess.id);if(pv)r.push(e/pv.e)}return r.length?Math.round(r.reduce((a,b)=>a+b,0)/r.length*1000)/10:null}
+function bestThisWeek(){
+ const wk=isoWeek(today());let best=null;
+ for(const x of S.sessions){if(!x.done||isoWeek(x.date)!==wk)continue;
+  for(const id in x.ex){const e=sessE1(x,id);if(!e||!S.exercises[id])continue;const pv=prevE1(id,x.date,x.id);if(!pv)continue;const pct=Math.round((e/pv.e-1)*1000)/10;
+   if(!best||pct>best.pct){const top=a=>{const d=E.doneSets(a);const t=d.reduce((m,z)=>E.e1(z.w,z.r,z.rir)>E.e1(m.w,m.r,m.rir)?z:m,d[0]);return t.w+' kg × '+t.r};best={id,pct,before:top(pv.x.ex[id]),after:top(x.ex[id])}}}}
+ return best&&best.pct>0?best:null;
+}
+function sleepPerfChart(list){
+ const pts=list.map(x=>({d:x.date,sl:num(x.checkin.sleep),pf:perfIndex(x)})).filter(q=>q.sl!=null||q.pf!=null);
+ if(pts.length<2) return '<p class="mu" style="font-size:13px">Con 2 entrenos o más (apuntando las horas dormidas) verás aquí las dos líneas.</p>';
+ const W=340,H=180,L=26,Rm=34,T=10,B=26,n=pts.length;
+ const X=i=>L+i*(W-L-Rm)/(n-1);
+ const pv=pts.map(q=>q.pf).filter(v=>v!=null);let mn=Math.min(95,...pv),mx=Math.max(105,...pv);
+ const Ys=v=>T+(1-v/10)*(H-T-B), Yp=v=>T+(1-(v-mn)/(mx-mn))*(H-T-B);
+ const line=(k,Y,col)=>{let d='',up=false;pts.forEach((q,i)=>{if(q[k]==null){up=false;return}d+=(up?'L':'M')+X(i).toFixed(1)+' '+Y(q[k]).toFixed(1)+' ';up=true});return '<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2.5" stroke-linejoin="round"/>'+pts.map((q,i)=>q[k]==null?'':'<circle cx="'+X(i)+'" cy="'+Y(q[k])+'" r="3.5" fill="'+col+'"/>').join('')};
+ let g='<svg class="chart" viewBox="0 0 '+W+' '+H+'">';
+ [0,5,10].forEach(v=>{g+='<line x1="'+L+'" x2="'+(W-Rm)+'" y1="'+Ys(v)+'" y2="'+Ys(v)+'" stroke="currentColor" opacity=".12"/><text x="'+(L-4)+'" y="'+(Ys(v)+3)+'" font-size="9" text-anchor="end" fill="currentColor" opacity=".7">'+v+'h</text>'});
+ [mn,100,mx].forEach(v=>{g+='<text x="'+(W-Rm+4)+'" y="'+(Yp(v)+3)+'" font-size="9" fill="#e53935">'+Math.round(v)+'</text>'});
+ g+=line('sl',Ys,'currentColor')+line('pf',Yp,'#e53935');
+ pts.forEach((q,i)=>{if(n<=8||i%Math.ceil(n/8)===0)g+='<text x="'+X(i)+'" y="'+(H-8)+'" font-size="9" text-anchor="middle" fill="currentColor" opacity=".7">'+fmtD(q.d).slice(4)+'</text>'});
+ g+='</svg>';
+ return g+'<div class="row wrap" style="gap:14px;font-size:13px;margin-top:4px"><span><i style="display:inline-block;width:14px;height:3px;background:var(--tx);vertical-align:middle"></i> Horas de sueño</span><span style="color:#e53935"><i style="display:inline-block;width:14px;height:3px;background:#e53935;vertical-align:middle"></i> Rendimiento (100 = igual que la vez anterior)</span></div><p class="mu" style="font-size:12px;margin:6px 0 0">Rendimiento junta peso, reps y RIR de todos los ejercicios del día comparados con la vez anterior.</p>';
+}
 function renderProg(){
  const done=sessionsSorted().filter(s=>s.done);
  let h='<h1>Progreso</h1>';
@@ -816,14 +842,9 @@ function renderProg(){
  h+='<div class="card"><b>Series esta semana</b> <small>(la raya = lo planificado)</small>';
  for(const m of ['gm','gmed','add','quad','ham','upback','rear','side','chest','bic','tri','lat']){const v=ws[m],p=pl[m];const mx=Math.max(p,v,1)*1.15;h+='<div class="hbar"><span>'+MUSC[m]+'</span><div class="bar"><i style="width:'+Math.min(100,v/mx*100)+'%"></i><s style="left:'+(p/mx*100)+'%"></s></div><small>'+fmt1(v)+'/'+fmt1(p)+'</small></div>'}
  h+='<p class="mu" style="font-size:12px">Series "efectivas" ponderadas: un RDL cuenta 1 para glúteo y 1 para isquios; el hip thrust, 0,25 para isquios, etc.</p></div>';
- // por ejercicio
- const exIds=[...new Set(done.flatMap(s=>Object.keys(s.ex)))].filter(id=>S.exercises[id]);
- if(!progEx||!exIds.includes(progEx)) progEx=exIds[0];
- h+='<div class="card"><b>Evolución por ejercicio</b><select class="inp" id="progEx" style="margin-top:8px">'+exIds.map(id=>'<option value="'+id+'"'+(id===progEx?' selected':'')+'>'+esc(S.exercises[id].name)+(S.exercises[id].archived?' (archivado)':'')+'</option>').join('')+'</select>';
- const rows=done.slice().reverse().filter(s=>s.ex[progEx]).map(s=>({s,d:E.doneSets(s.ex[progEx])})).filter(x=>x.d.length);
- const pts=rows.map(x=>({y:Math.max(...x.d.map(z=>E.e1(z.w,z.r,z.rir))),l:fmtD(x.s.date).slice(4)}));
- h+=chartSVG(pts,'Fuerza estimada (e1RM con RIR, kg). Si sube, progresas aunque el peso no cambie.');
- h+='<table style="margin-top:8px"><tr><th>Fecha</th><th>Día</th><th>Series (kg×reps @RIR)</th></tr>'+rows.slice().reverse().slice(0,8).map(x=>'<tr><td>'+fmtD(x.s.date)+'</td><td>'+esc(x.s.dayId==='U'?'Tren superior':x.s.dayId)+'</td><td>'+x.d.map(z=>z.w+'×'+z.r+(z.rir!=null?' @'+z.rir:'')).join(', ')+'</td></tr>').join('')+'</table></div>';
+ // lo que más ha mejorado esta semana
+ { const top=bestThisWeek();
+  h+='<div class="card"><b>Lo que más ha mejorado esta semana</b>'+(top?'<div class="row" style="margin-top:8px"><span class="sp" style="font-size:17px;font-weight:700">'+esc(S.exercises[top.id].name)+'</span><span class="chip ok" style="font-size:15px">+'+top.pct+' %</span></div><p class="mu" style="font-size:13px;margin:4px 0 0">'+top.before+' → '+top.after+'</p>':'<p class="mu" style="font-size:13px">Cuando repitas un ejercicio esta semana, aquí saldrá el que más ha subido.</p>')+'</div>'; }
  // comparar sesiones
  const same=done.filter(s=>s.dayId===cmpDay);
  if(!cmpA||!same.find(s=>s.id===cmpA)) cmpA=same[1]?same[1].id:(same[0]?same[0].id:null);
@@ -841,14 +862,9 @@ function renderProg(){
   h+='</table><p class="mu" style="font-size:12px">Sueño: '+(A.checkin.sleep||'?')+' h → '+(B.checkin.sleep||'?')+' h · Energía: '+(A.checkin.energy||'?')+' → '+(B.checkin.energy||'?')+'</p>';
  }
  h+='</div>';
- // check-in vs rendimiento
- h+='<div class="card"><b>Descanso, energía y rendimiento</b><table style="margin-top:8px"><tr><th>Fecha</th><th>Día</th><th>Sueño</th><th>Energía</th><th>Fatiga</th><th>Día</th><th>Rend.</th></tr>'+done.slice(0,12).map(s=>'<tr><td>'+fmtD(s.date)+'</td><td>'+(s.dayId==='U'?'T':s.dayId)+'</td><td>'+(s.checkin.sleep||'–')+'</td><td>'+(s.checkin.energy||'–')+'</td><td>'+(s.checkin.fatigue||'–')+'</td><td>'+({up:'↑',norm:'=',low:'↓'}[s.status]||'–')+'</td><td>'+(s.perf||'–')+'</td></tr>').join('')+'</table>';
- const withSleep=done.filter(s=>num(s.checkin.sleep)!=null&&s.status);
- if(withSleep.length>=6){const lo=withSleep.filter(s=>num(s.checkin.sleep)<6.5),hi=withSleep.filter(s=>num(s.checkin.sleep)>=6.5);const r=a=>a.length?Math.round(a.filter(s=>s.status==='low').length/a.length*100):null;h+='<p style="font-size:13px">Días "bajos": <b>'+(r(lo)??'–')+' %</b> cuando duermes &lt; 6,5 h vs <b>'+(r(hi)??'–')+' %</b> cuando duermes más. <span class="mu">(Correlación, no prueba de causa.)</span></p>'}
- h+='</div>';
+ // sueño vs rendimiento
+ h+='<div class="card"><b>Sueño y rendimiento</b>'+sleepPerfChart(done.slice().reverse())+'</div>';
  h+=measuresCard();
- // historial
- h+='<div class="card"><b>Historial</b>'+done.map(s=>'<details><summary>'+fmtD(s.date)+' · '+esc(dayById(s.dayId)?dayById(s.dayId).name:s.dayId)+(s.perf?' · '+s.perf+'/5':'')+'</summary><div style="font-size:13px">'+Object.keys(s.ex).map(id=>'<div>'+esc(S.exercises[id]?S.exercises[id].name:id)+': '+E.doneSets(s.ex[id]).map(z=>z.w+'×'+z.r+(z.rir!=null?' @'+z.rir:'')).join(', ')+(s.ex[id].note?' <i class="mu">('+esc(s.ex[id].note)+')</i>':'')+'</div>').join('')+(s.note?'<p class="mu">'+esc(s.note)+'</p>':'')+'<button class="btn sm ghost" data-act="delsess" data-id="'+s.id+'">Borrar esta sesión</button></div></details>').join('')+'</div>';
  V.innerHTML=h;
 }
 function fmt1(v){return Math.round(v*10)/10}
