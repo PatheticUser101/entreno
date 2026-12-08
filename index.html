@@ -70,7 +70,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .rec b{color:var(--ac)}
 .avatar{width:64px;height:64px;border-radius:50%;border:2px solid var(--tx);object-fit:cover;flex:none}
 .lbl{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);margin-bottom:4px}
-.prev{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.prev{display:grid;gap:6px;margin:0 0 10px}
+.prev span b{color:var(--tx)}
 .prev span{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:13px;font-variant-numeric:tabular-nums}
 .goal{font-size:17px;font-weight:700;margin:0 0 6px;font-variant-numeric:tabular-nums}
 .prevhint{font-size:11px;color:var(--mu);padding-left:28px;margin-top:-3px}
@@ -695,7 +696,7 @@ function recLine(s,day,it){
  let h='';
  if(last){
   const dn=dayById(last.dayId);
-  h+='<span class="lbl">La última vez · '+fmtD(last.date)+(last.same?'':' ('+esc(dn?dn.name:'otro día')+')')+'</span><div class="prev">'+last.sets.map(x=>'<span>'+x.w+' kg × '+x.r+(x.rir!=null?' · RIR '+x.rir:'')+'</span>').join('')+'</div>';
+  h+='<span class="lbl">La última vez · '+fmtD(last.date)+(last.same?'':' ('+esc(dn?dn.name:'otro día')+')')+'</span><div class="prev">'+last.sets.map((x,i)=>'<span><b>Serie '+(i+1)+':</b> '+x.w+' kg × '+x.r+(x.rir!=null?' · RIR '+x.rir:'')+'</span>').join('')+'</div>';
  }
  if(rec.w!=null){const rr=rec.reps.slice(0,e.rx.sets);const same=rr.every(r=>r===rr[0]);h+='<span class="lbl">Objetivo hoy</span><div class="goal">'+rec.w+' kg × '+(same?rr[0]+' reps'+(e.rx.sets>1?' ('+e.rx.sets+' series)':''):rr.join(' · ')+' reps')+(ex.uni?' por lado':'')+'</div>'}
  if(rec.action==='deload') h+='<b>Descarga:</b> menos series, sin buscar récords.';
