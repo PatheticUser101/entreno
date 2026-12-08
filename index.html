@@ -142,7 +142,6 @@ th{color:var(--mu);font-weight:600}
 <nav id="nav">
  <button data-tab="hoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg>Hoy</button>
  <button data-tab="prog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg>Progreso</button>
- <button data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Programa</button>
  <button data-tab="datos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Datos</button>
 </nav>
 <input type="file" id="file" accept=".json,application/json" hidden>
@@ -414,6 +413,11 @@ const E = {
   }
   const L=hist[0],P=hist[1]||null,PP=hist[2]||null;
   const w=L[0].w;
+  const easy=L.length>=Math.min(2,rx.sets)&&L.every(x=>x.rir!=null&&x.rir>=rx.rirHi+1&&x.r>=rx.repMin);
+  if(easy&&!E.allTop(L,rx)){
+   const nw=E.roundTo(w+inc,inc);
+   return {action:'up',w:nw,reps:Array.from({length:rx.sets},(_,i)=>Math.max(rx.repMin,Math.min(rx.repMax,(L[i]||L[L.length-1]).r))),msg:'Te sobraban reps: sube a '+nw+' kg.'};
+  }
   if(E.allTop(L,rx)){
    const nw=E.roundTo(w+inc,inc);
    return {action:'up',w:nw,reps:fill(rx.sets,rx.repMin),msg:'Hiciste todas las series a '+rx.repMax+' reps con RIR ≥ '+rx.rirLo+'. Sube a '+nw+' kg y empieza en '+rx.repMin+'–'+Math.min(rx.repMax,rx.repMin+2)+' reps.'};
@@ -566,15 +570,22 @@ function renderHoy(){
  if(pd){
   const day=dayById(pd); const doneToday=S.sessions.find(s=>s.date===td&&s.dayId===pd&&s.done);
   h+='<div class="card"><div class="row"><div class="sp"><small>HOY TOCA</small><h2 style="margin:2px 0">'+DAYN[parseD(td).getDay()].toUpperCase()+' — '+esc(day.name.toUpperCase())+'</h2></div><span class="chip">≈ '+estDuration(day)+' min</span></div>'+(isDeload(td)?'<span class="chip warn">Semana de descarga</span> ':'')+(schedFor(td)==='X4'&&pd!=='U'?'<span class="chip">Versión ligera (semana de 4 días)</span>':'')+
-   '<div style="margin-top:12px">'+(doneToday?'<div class="banner ok">Hecho hoy ✓</div>':'<button class="btn pri full" data-act="start" data-day="'+pd+'">Empezar '+esc(day.name)+'</button>')+'</div></div>';
+   objList(day,td)+'<div style="margin-top:12px">'+(doneToday?'<div class="banner ok">Hecho hoy ✓</div>':'<button class="btn pri full" data-act="start" data-day="'+pd+'">Empezar '+esc(day.name)+'</button>')+'</div></div>';
  } else {
   const nx=nextSession(td);
   h+='<div class="card"><small>HOY</small><h2 style="margin:2px 0">Descanso</h2><p class="mu">Recuperar también es entrenar. '+(nx?'Próximo: <b>'+nx+'</b>.':'')+'</p></div>';
  }
+ { const x4=schedFor(td)==='X4'; h+='<div class="card"><small>ESTA SEMANA ENTRENO</small><div class="seg" style="margin-top:8px"><button class="'+(!x4?'on':'')+'" data-act="x4" data-v="0">3 días</button><button class="'+(x4?'on':'')+'" data-act="x4" data-v="1">4 días</button></div></div>'; }
  h+='<div class="card"><small>¿Hoy entrenas otro día?</small><div class="seg" style="margin-top:8px">'+S.program.days.map(d=>'<button data-act="start" data-day="'+d.id+'">'+esc(d.short)+'</button>').join('')+'</div><p class="mu" style="font-size:12px;margin-top:8px">Si un día no puedes, haz la sesión otro día; la app sigue la secuencia A → Tren superior → B.</p></div>';
  const last=sessionsSorted().find(s=>s.done);
  if(last) h+='<div class="card"><small>ÚLTIMA SESIÓN</small><div class="row" style="margin-top:4px"><b class="sp">'+esc(dayById(last.dayId)?dayById(last.dayId).name:last.dayId)+'</b><span class="mu">'+fmtD(last.date)+'</span></div>'+(last.status?'<p class="mu">Día '+({up:'bueno',norm:'normal',low:'bajo'}[last.status])+(last.perf?' · rendimiento '+last.perf+'/5':'')+'</p>':'')+'</div>';
  V.innerHTML=h;
+}
+function objList(day,td){
+ let rows='';
+ for(const it of day.items){const last=lastFor(day.id,it.ex,null,td);if(!last)continue;const {rx,rec}=recFor(day,it,td,null);if(rec.w==null)continue;const ex=S.exercises[it.ex];
+  rows+='<div class="list-item"><span class="sp">'+esc(ex.name)+'</span><small>'+last.sets[0].w+'×'+last.sets[0].r+' → </small><b>'+rec.w+' kg × '+rec.reps[0]+'</b></div>'}
+ return rows?'<div style="margin-top:8px"><span class="lbl">A mejorar hoy</span>'+rows+'</div>':'';
 }
 function nextSession(fromStr){
  const d=parseD(fromStr);
@@ -649,7 +660,7 @@ function exCard(s,day,it,idx){
   e.sets.forEach((x,i)=>{
    const opt=s.dropAcc&&it.acc&&i===e.sets.length-1;
    h+='<div class="set '+(x.done?'done ':'')+(opt?'opt':'')+'" data-ex="'+it.ex+'" data-i="'+i+'"><span class="n">'+(i+1)+'</span><input inputmode="decimal" data-f="w" value="'+esc(x.w)+'" placeholder="kg"><input inputmode="numeric" data-f="r" value="'+esc(x.r)+'"><select data-f="rir">'+[0,1,2,3,4,5].map(n=>'<option value="'+n+'"'+(Number(x.rir)===n?' selected':'')+'>'+(n===5?'5+':n)+'</option>').join('')+'</select><button class="chk" data-act="chk" aria-label="Serie hecha">✓</button></div>';
-   if(lastS&&lastS.sets[i]) h+='<div class="prevhint">la última vez: '+lastS.sets[i].w+' kg × '+lastS.sets[i].r+'</div>';
+   if(lastS&&lastS.sets[i]) h+='<div class="prevhint">antes '+lastS.sets[i].w+' kg × '+lastS.sets[i].r+(e.rec&&e.rec.w!=null&&!x.done?' → hoy '+e.rec.w+' kg × '+(e.rec.reps[i]||e.rec.reps[0]):'')+'</div>';
   });
   h+='</div><div class="row" style="margin-top:8px"><button class="btn sm" data-act="addset" data-ex="'+it.ex+'">+ serie</button><button class="btn sm ghost" data-act="delset" data-ex="'+it.ex+'">− serie</button><span class="sp"></span><button class="btn sm ghost" data-act="tech" data-ex="'+it.ex+'">'+(techOpen.has(it.ex)?'Ocultar técnica':'Técnica')+'</button></div>';
   if(e.fb) h+='<div class="fb '+e.fb+'">'+({up:'Mejor de lo previsto: intenta +1 rep.',norm:'Según lo previsto.',low:'Por debajo: te he bajado el peso de las siguientes series.'}[e.fb])+'</div>';
@@ -740,12 +751,7 @@ function finishSheet(){
  },
  root=>{root.querySelector('#perf').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;s.perf=+b.dataset.v;root.querySelectorAll('#perf button').forEach(x=>x.classList.toggle('on',x===b))})});
 }
-function summarySheet(s){
- const day=dayById(s.dayId);let h='<h2>¡Hecho! 💪</h2><p class="mu">Lo que toca la próxima vez:</p>';
- for(const it of day.items){if(!s.ex[it.ex])continue;const {rec}=recFor(day,it,addDays(s.date,7),null);h+='<div class="list-item"><div class="sp"><b>'+esc(S.exercises[it.ex].name)+'</b><br><small>'+esc(rec.msg)+'</small></div></div>'}
- h+='<button class="btn pri full" style="margin-top:12px" data-m="close">Cerrar</button>';
- modal(h);render();
-}
+function summarySheet(s){toast('¡Hecho! Guardado ✓');render()}
 function addDays(ds,n){const d=parseD(ds);d.setDate(d.getDate()+n);return ymd(d)}
 
 /* ---------- MODAL ---------- */
@@ -842,10 +848,6 @@ function measuresCard(){
 function renderPlan(){
  const td=today();
  let h='<h1>Programa</h1>';
- h+='<div class="card"><b>Bloque actual</b><p class="mu" style="font-size:13px">Semana 1 calibración → semanas 2–6 progresión → semana 7 descarga → enviar datos y ajustar.</p><div class="kv"><span>Inicio</span><span class="row"><button class="btn sm" data-act="bshift" data-v="-7" aria-label="Una semana antes">‹</button><b class="sp" style="text-align:center">'+(S.settings.blockStart?fmtD(S.settings.blockStart)+'/'+S.settings.blockStart.slice(0,4):'—')+'</b><button class="btn sm" data-act="bshift" data-v="7" aria-label="Una semana después">›</button><button class="btn sm" data-act="bnow">Esta semana</button></span><span>Ahora</span><span>'+(S.settings.blockStart?'Semana '+blockWeek(td)+' · '+phase(td):'Empieza con tu primera sesión')+'</span></div>';
- const x4=schedFor(td)==='X4';
- h+='<label class="f">Esta semana entreno</label><div class="seg"><button class="'+(!x4?'on':'')+'" data-act="x4" data-v="0">3 días · Mar Mié Vie</button><button class="'+(x4?'on':'')+'" data-act="x4" data-v="1">4 días · Mar Mié Jue Sáb</button></div><p class="mu" style="font-size:12px">Lo normal: 3 días, con 72 h entre las dos piernas. En una semana de 4 días: Mar Pierna A · Mié Tren superior · Jue Pierna B · Sáb Pierna A, y las piernas van en versión ligera porque solo hay 48 h entre ellas. Se cambia solo para esta semana. Si un día no puede, puede hacer esa sesión el lunes desde Hoy → «¿Hoy entrenas otro día?».</p>';
- h+='<div class="row" style="margin-top:6px"><span class="sp">Descarga esta semana</span><button class="btn sm '+(S.settings.deloadWeek===isoWeek(td)?'pri':'')+'" data-act="deload-toggle">'+(S.settings.deloadWeek===isoWeek(td)?'Activada':'Activar')+'</button></div></div>';
  // editor
  for(const day of S.program.days){
   h+='<div class="card"><div class="row"><h2 class="sp" style="margin:0">'+esc(day.name)+'</h2><span class="chip">≈ '+estDuration(day)+' min</span></div>';
@@ -892,9 +894,18 @@ function addExSheet(dayId){
 }
 
 /* ---------- DATOS ---------- */
+function blockCard(td){
+ let h='';
+ h+='<div class="card"><b>Bloque actual</b><div class="kv"><span>Inicio</span><span class="row"><button class="btn sm" data-act="bshift" data-v="-7" aria-label="Una semana antes">‹</button><b class="sp" style="text-align:center">'+(S.settings.blockStart?fmtD(S.settings.blockStart)+'/'+S.settings.blockStart.slice(0,4):'—')+'</b><button class="btn sm" data-act="bshift" data-v="7" aria-label="Una semana después">›</button><button class="btn sm" data-act="bnow">Esta semana</button></span><span>Ahora</span><span>'+(S.settings.blockStart?'Semana '+blockWeek(td)+' · '+phase(td):'Empieza con tu primera sesión')+'</span></div>';
+ const x4=schedFor(td)==='X4';
+ h+='<label class="f">Esta semana entreno</label><div class="seg"><button class="'+(!x4?'on':'')+'" data-act="x4" data-v="0">3 días · Mar Mié Vie</button><button class="'+(x4?'on':'')+'" data-act="x4" data-v="1">4 días · Mar Mié Jue Sáb</button></div>';
+ h+='<div class="row" style="margin-top:6px"><span class="sp">Descarga esta semana</span><button class="btn sm '+(S.settings.deloadWeek===isoWeek(td)?'pri':'')+'" data-act="deload-toggle">'+(S.settings.deloadWeek===isoWeek(td)?'Activada':'Activar')+'</button></div></div>';
+ return h;
+}
 function renderDatos(){
+ const td=today();
  const le=S.settings.lastExport;
- let h='<h1>Datos</h1>';
+ let h='<h1>Datos</h1>'+blockCard(td);
  h+='<div class="card"><label class="f">Tu nombre (opcional)</label><input class="inp" id="pname" value="'+esc(S.name)+'" placeholder="Para el saludo"></div>';
  h+='<div class="card"><b>Enviar mis datos</b><p class="mu" style="font-size:13px">Crea un archivo con TODO (entrenos, check-ins, medidas y la rutina) más un resumen. Envíalo por WhatsApp o guárdalo en Archivos/iCloud. Sirve de copia de seguridad y para ajustar el programa.</p><button class="btn pri full" data-act="share">Enviar mis datos</button><p class="mu" style="font-size:12px;margin-top:6px">Última copia: '+(le?new Date(le).toLocaleDateString('es-ES')+' ('+Math.floor((Date.now()-le)/864e5)+' días)':'nunca')+'</p>';
  h+='<div class="grid2"><button class="btn" data-act="dljson">Descargar .json</button><button class="btn" data-act="csv">Exportar CSV</button><button class="btn" data-act="copysum">Copiar resumen</button><button class="btn" data-act="import">Importar archivo</button></div></div>';
@@ -908,7 +919,7 @@ function renderDatos(){
 function summaryText(){
  const done=sessionsSorted().filter(s=>s.done).reverse();
  const L=[];
- L.push('RESUMEN ENTRENO — '+(S.name||'(sin nombre)')+' — generado '+new Date().toLocaleString('es-ES'));
+ L.push('RESUMEN ENTRENO — '+(S.name||'Rosita')+' — generado '+new Date().toLocaleString('es-ES'));
  L.push('Bloque iniciado: '+(S.settings.blockStart||'—')+' · semana actual '+blockWeek()+' ('+phase()+') · horario Mar-Mié-Vie'+((S.settings.x4Weeks||[]).length?' · semanas de 4 días (Mar-Mié-Jue-Sáb): '+S.settings.x4Weeks.join(', '):''));
  L.push('Sesiones completadas: '+done.length+(done.length?' (de '+done[0].date+' a '+done[done.length-1].date+')':''));
  const avg=k=>{const v=done.map(s=>num(k==='perf'?s.perf:s.checkin[k])).filter(x=>x!=null&&x>0);return v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1):'–'};
