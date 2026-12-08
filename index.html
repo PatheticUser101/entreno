@@ -541,7 +541,7 @@ function activeSession(){return S.sessions.find(s=>s.id===S.activeId)||null}
 function plannedDay(dateStr){const d=parseD(dateStr).getDay();return SCHED[schedFor(dateStr)][d]||null}
 
 /* ---------- HOY ---------- */
-let weekOff=0;
+let weekOff=0, homeView=false;
 function weekStrip(){
  const now=parseD(today()), mon=new Date(now); mon.setDate(now.getDate()-((now.getDay()+6)%7)+7*weekOff);
  let h='<div class="row" style="margin-top:6px"><button class="btn sm ghost" data-act="wk" data-v="-1" aria-label="Semana anterior">‹</button><small class="sp" style="text-align:center">'+(weekOff?'Semana del '+mon.getDate()+'/'+(mon.getMonth()+1):'Esta semana')+' · toca un día pasado para apuntarlo</small><button class="btn sm ghost" data-act="wk" data-v="1" aria-label="Semana siguiente"'+(weekOff>=0?' disabled':'')+'>›</button></div><div class="week">';
@@ -553,9 +553,10 @@ function weekStrip(){
 }
 function renderHoy(){
  const a=activeSession();
- if(a){renderSession(a);return}
+ if(a&&!homeView){renderSession(a);return}
  const td=today(), pd=plannedDay(td);
  let h='<div class="row"><div class="sp"><small>'+fmtD(td)+(S.settings.blockStart?' · Semana '+blockWeek(td)+' · '+phase(td):'')+'</small><h1>'+(S.name?'Hola, '+esc(S.name):'Hola, Rosita')+'</h1></div><img class="avatar" src="avatar.png" alt=""></div>';
+ if(a) h+='<div class="banner ac"><b>Sesión a medias:</b> '+esc(dayById(a.dayId)?dayById(a.dayId).name:'')+' ('+fmtD(a.date)+'). <button class="btn sm pri" data-act="resume">Continuar</button></div>';
  h+=weekStrip();
  const w=blockWeek(td);
  if(S.settings.blockStart&&w>=8) h+='<div class="banner ac"><b>Bloque terminado.</b> Ve a <b>Datos → Enviar mis datos</b> y pásaselos a tu entrenador para ajustar el siguiente bloque. Mientras tanto puedes seguir entrenando igual.</div>';
@@ -564,7 +565,7 @@ function renderHoy(){
  const dl=deloadSignal(); if(dl&&!isDeload(td)) h+='<div class="banner warn">'+dl+' <button class="btn sm" data-act="deload-on">Activar descarga esta semana</button></div>';
  if(pd){
   const day=dayById(pd); const doneToday=S.sessions.find(s=>s.date===td&&s.dayId===pd&&s.done);
-  h+='<div class="card"><div class="row"><div class="sp"><small>HOY TOCA</small><h2 style="margin:2px 0">'+DAYN[parseD(td).getDay()].toUpperCase()+' — '+esc(day.name.toUpperCase())+'</h2></div><span class="chip">≈ '+estDuration(day)+' min</span></div><p class="mu">'+esc(day.goal)+'</p>'+(isDeload(td)?'<span class="chip warn">Semana de descarga</span> ':'')+(schedFor(td)==='X4'&&pd!=='U'?'<span class="chip">Versión ligera (semana de 4 días)</span>':'')+
+  h+='<div class="card"><div class="row"><div class="sp"><small>HOY TOCA</small><h2 style="margin:2px 0">'+DAYN[parseD(td).getDay()].toUpperCase()+' — '+esc(day.name.toUpperCase())+'</h2></div><span class="chip">≈ '+estDuration(day)+' min</span></div>'+(isDeload(td)?'<span class="chip warn">Semana de descarga</span> ':'')+(schedFor(td)==='X4'&&pd!=='U'?'<span class="chip">Versión ligera (semana de 4 días)</span>':'')+
    '<div style="margin-top:12px">'+(doneToday?'<div class="banner ok">Hecho hoy ✓</div>':'<button class="btn pri full" data-act="start" data-day="'+pd+'">Empezar '+esc(day.name)+'</button>')+'</div></div>';
  } else {
   const nx=nextSession(td);
@@ -597,7 +598,7 @@ function startSession(dayId,dateStr){
   s.ex[it.ex]={rx:{sets:rx.sets,repMin:rx.repMin,repMax:rx.repMax,rirLo:rx.rirLo,rirHi:rx.rirHi},deload:!!rx.deload,rec:{w:rec.w,reps:rec.reps,action:rec.action},fb:null,note:'',
    sets:Array.from({length:rx.sets},(_,i)=>({w:rec.w==null?'':rec.w,r:rec.reps[i]||rec.reps[0],rir:it.fail?0:(rec.action==='calib'?3:rx.rirLo),done:false}))};
  }
- S.sessions.push(s);S.activeId=s.id;open=new Set([day.items[0].ex]);save();render();window.scrollTo(0,0);
+ S.sessions.push(s);S.activeId=s.id;homeView=false;open=new Set([day.items[0].ex]);save();render();window.scrollTo(0,0);
 }
 const SCALE={energy:['','Muy baja','Baja','Normal','Alta','Muy alta'],fatigue:['','Nada','Poca','Algo','Cargada','Muy cargada'],feel:['','Mal','Regular','Normal','Bien','Genial']};
 function scaleRow(k,label,v){return '<label class="f">'+label+(v?' · <b>'+SCALE[k][v]+'</b>':'')+'</label><div class="seg">'+[1,2,3,4,5].map(n=>'<button class="'+(v===n?'on':'')+'" data-act="ci" data-k="'+k+'" data-v="'+n+'">'+n+'</button>').join('')+'</div>'}
@@ -611,10 +612,9 @@ function renderSession(s){
  const day=dayById(s.dayId)||{name:s.dayId,items:[],goal:''};
  const pr=sessionProgress(s), ci=s.checkin;
  const ciDone=ci.energy&&ci.fatigue&&ci.feel&&num(ci.sleep)!=null;
- let h='<div class="row"><div class="sp"><small>'+fmtD(s.date)+' · '+(S.settings.blockStart?'Semana '+blockWeek(s.date)+' · '+phase(s.date):'')+'</small><h1>'+esc(day.name)+'</h1></div><span class="chip">≈ '+(day.items?estDuration(day):'')+' min</span></div>';
+ let h='<button class="btn sm ghost" data-act="back" style="margin:2px 0 6px">‹ Volver</button><div class="row"><div class="sp"><small>'+fmtD(s.date)+' · '+(S.settings.blockStart?'Semana '+blockWeek(s.date)+' · '+phase(s.date):'')+'</small><h1>'+esc(day.name)+'</h1></div><span class="chip">≈ '+(day.items?estDuration(day):'')+' min</span></div>';
  if(s.past) h+='<div class="banner ac"><b>Apuntando el entreno del '+fmtD(s.date)+'.</b> Pon el peso y las reps que hiciste y marca ✓ cada serie. Cuando acabes, pulsa <b>Terminar</b>. <button class="btn sm ghost" data-act="discard">Cancelar</button></div>';
  else if(s.date!==today()) h+='<div class="banner warn">Sesión del '+fmtD(s.date)+' sin terminar. <button class="btn sm" data-act="finish-open">Terminar</button> <button class="btn sm ghost" data-act="discard">Descartar</button></div>';
- h+='<p class="mu" style="margin-top:0">'+esc(day.goal)+'</p>';
  h+='<div class="row"><div class="sp bar"><i style="width:'+(pr.tot?pr.dn/pr.tot*100:0)+'%"></i></div><small>'+pr.dn+'/'+pr.tot+' series</small></div>';
  // check-in
  if(!s.past){
@@ -622,11 +622,10 @@ function renderSession(s){
  if(!ciDone||s._ciOpen){
   h+='<label class="f">Horas dormidas</label><div class="row"><button class="btn sm" data-act="sleep" data-v="-0.5">−</button><input class="inp" style="text-align:center;width:90px" inputmode="decimal" data-ci="sleep" value="'+esc(ci.sleep)+'" placeholder="horas"><button class="btn sm" data-act="sleep" data-v="0.5">+</button></div>';
   h+=scaleRow('energy','Energía',ci.energy)+scaleRow('fatigue','Fatiga muscular (agujetas, piernas cargadas)',ci.fatigue)+scaleRow('feel','Sensación general',ci.feel);
-  h+='<p class="mu" style="font-size:12px">Esto solo da contexto: la app NO cambia el peso por el check-in. Lo que manda es cómo sale tu primera serie.</p>';
  }
  h+='</div>';
  }
- if(day.warm&&!s.past) h+='<div class="card" style="padding:10px 14px"><small>CALENTAMIENTO</small><p style="margin:2px 0 0;font-size:14px">'+esc(day.warm)+'</p></div>';
+ if(false) h+='<div class="card" style="padding:10px 14px"><small>CALENTAMIENTO</small><p style="margin:2px 0 0;font-size:14px">'+esc(day.warm)+'</p></div>';
  // banner día
  if(s.status==='low') h+='<div class="banner warn"><b>Día por debajo de lo previsto.</b> Baja un 5–10 % el peso del resto de series para mantener el RIR y el recorrido completo.'+(s.dropAcc?' Como además llegas cansada, la última serie de los accesorios queda <b>opcional</b>.':'')+'</div>';
  else if(s.status==='up') h+='<div class="banner ok"><b>Buen día.</b> Si la técnica es perfecta, busca +1 rep o el siguiente escalón de peso.</div>';
@@ -641,11 +640,10 @@ function exCard(s,day,it,idx){
  const ex=S.exercises[it.ex], e=s.ex[it.ex], rx=e.rx;
  const dn=e.sets.filter(x=>x.done).length, isOpen=open.has(it.ex);
  const all=dn>=e.sets.length;
- let h='<div class="ex '+(all?'alldone':'')+'" id="ex-'+it.ex+'"><div class="exh" data-act="toggle" data-ex="'+it.ex+'">'+icon(ex.icon)+'<div class="t"><b>'+(idx+1)+'. '+esc(ex.name)+'</b><small>'+rx.sets+' × '+rx.repMin+'–'+rx.repMax+(ex.uni?' /lado':'')+(it.fail?' · AL FALLO · última del día':' · RIR '+rx.rirLo+(rx.rirHi!==rx.rirLo?'–'+rx.rirHi:'')+' · '+fmtRest(it.rest))+(it.ss?' · <span style="color:var(--ac)">superserie '+esc(it.ss)+'</span>':'')+'</small></div><span class="chip '+(all?'ok':'')+'">'+dn+'/'+e.sets.length+'</span></div>';
+ let h='<div class="ex '+(all?'alldone':'')+'" id="ex-'+it.ex+'"><div class="exh" data-act="toggle" data-ex="'+it.ex+'">'+icon(ex.icon)+'<div class="t"><b>'+(idx+1)+'. '+esc(ex.name)+'</b><small>'+rx.sets+' × '+rx.repMin+'–'+rx.repMax+(ex.uni?' /lado':'')+(it.fail?' · AL FALLO · última del día':' · RIR '+rx.rirLo+(rx.rirHi!==rx.rirLo?'–'+rx.rirHi:'')+' · '+fmtRest(it.rest)+' · tempo 3/1/2')+(it.ss?' · <span style="color:var(--ac)">superserie '+esc(it.ss)+'</span>':'')+'</small></div><span class="chip '+(all?'ok':'')+'">'+dn+'/'+e.sets.length+'</span></div>';
  if(isOpen){
   h+='<div class="exb">';
-  h+='<div class="rec">'+recLine(s,day,it)+'</div>';
-  h+='<div class="kv" style="margin-bottom:8px"><span>Músculos</span><span><b>'+esc(ex.p)+'</b>'+(ex.s&&ex.s!=='—'?' · '+esc(ex.s):'')+'</span><span>Tempo</span><span>'+esc(tempoTxt(it.tempo))+'</span></div>';
+  const rl=recLine(s,day,it); if(rl) h+='<div class="rec">'+rl+'</div>';
   h+='<div class="sethead"><span>#</span><span>kg</span><span>reps</span><span>RIR</span><span></span></div><div class="sets">';
   const lastS=lastFor(day.id,it.ex,s.id,s.date);
   e.sets.forEach((x,i)=>{
@@ -654,7 +652,7 @@ function exCard(s,day,it,idx){
    if(lastS&&lastS.sets[i]) h+='<div class="prevhint">la última vez: '+lastS.sets[i].w+' kg × '+lastS.sets[i].r+'</div>';
   });
   h+='</div><div class="row" style="margin-top:8px"><button class="btn sm" data-act="addset" data-ex="'+it.ex+'">+ serie</button><button class="btn sm ghost" data-act="delset" data-ex="'+it.ex+'">− serie</button><span class="sp"></span><button class="btn sm ghost" data-act="tech" data-ex="'+it.ex+'">'+(techOpen.has(it.ex)?'Ocultar técnica':'Técnica')+'</button></div>';
-  if(e.fb) h+='<div class="fb '+e.fb+'">'+({up:'Por encima de lo previsto: si la técnica es perfecta, intenta +1 rep en la siguiente serie.',norm:'En lo previsto. Sigue así.',low:'Por debajo de lo previsto: baja un 5–10 % para mantener el RIR y el recorrido completo (ya te lo he puesto en las siguientes series).'}[e.fb])+'</div>';
+  if(e.fb) h+='<div class="fb '+e.fb+'">'+({up:'Mejor de lo previsto: intenta +1 rep.',norm:'Según lo previsto.',low:'Por debajo: te he bajado el peso de las siguientes series.'}[e.fb])+'</div>';
   if(techOpen.has(it.ex)) h+=techBlock(ex,it);
   h+='<label class="f">Nota (opcional)</label><input class="inp" data-note="'+it.ex+'" value="'+esc(e.note)+'" placeholder="p. ej. molestia, ajuste de la máquina…">';
   h+='</div>';
@@ -671,7 +669,7 @@ function recLine(s,day,it){
   h+='<span class="lbl">La última vez · '+fmtD(last.date)+(last.same?'':' ('+esc(dn?dn.name:'otro día')+')')+'</span><div class="prev">'+last.sets.map(x=>'<span>'+x.w+' kg × '+x.r+(x.rir!=null?' · RIR '+x.rir:'')+'</span>').join('')+'</div>';
  }
  if(rec.w!=null){const rr=rec.reps.slice(0,e.rx.sets);const same=rr.every(r=>r===rr[0]);h+='<span class="lbl">Objetivo hoy</span><div class="goal">'+rec.w+' kg × '+(same?rr[0]+' reps'+(e.rx.sets>1?' ('+e.rx.sets+' series)':''):rr.join(' · ')+' reps')+(ex.uni?' por lado':'')+'</div>'}
- h+=({up:'<b>↑ Subir peso.</b> ',reps:'<b>→ Mismo peso, +1 rep.</b> ',hold:'<b>= Mantener.</b> ',down:'<b>↓ Bajar temporalmente.</b> ',calib:'<b>Calibración.</b> ',est:'<b>Estimado.</b> ',deload:'<b>Descarga.</b> '}[rec.action]||'')+esc(rec.msg);
+ if(rec.action==='deload') h+='<b>Descarga:</b> menos series, sin buscar récords.';
  return h;
 }
 function techBlock(ex,it){
@@ -850,8 +848,8 @@ function renderPlan(){
  h+='<div class="row" style="margin-top:6px"><span class="sp">Descarga esta semana</span><button class="btn sm '+(S.settings.deloadWeek===isoWeek(td)?'pri':'')+'" data-act="deload-toggle">'+(S.settings.deloadWeek===isoWeek(td)?'Activada':'Activar')+'</button></div></div>';
  // editor
  for(const day of S.program.days){
-  h+='<div class="card"><div class="row"><h2 class="sp" style="margin:0">'+esc(day.name)+'</h2><span class="chip">≈ '+estDuration(day)+' min</span></div><p class="mu" style="font-size:13px">'+esc(day.goal)+'</p>';
-  day.items.forEach((it,i)=>{const ex=S.exercises[it.ex];h+='<div class="list-item"><div class="sp"><b>'+(i+1)+'. '+esc(ex.name)+'</b><br><small>'+it.sets+' × '+it.repMin+'–'+it.repMax+' · RIR '+it.rirLo+(it.rirHi!==it.rirLo?'–'+it.rirHi:'')+' · '+fmtRest(it.rest)+' · tempo '+it.tempo.join('-')+(it.acc?' · accesorio':'')+(it.ss?' · superserie':'')+'</small></div><button class="btn sm ghost" data-act="mv" data-day="'+day.id+'" data-i="'+i+'" data-d="-1">↑&#xFE0E;</button><button class="btn sm ghost" data-act="mv" data-day="'+day.id+'" data-i="'+i+'" data-d="1">↓&#xFE0E;</button><button class="btn sm" data-act="edit" data-day="'+day.id+'" data-i="'+i+'">✎&#xFE0E;</button></div>'});
+  h+='<div class="card"><div class="row"><h2 class="sp" style="margin:0">'+esc(day.name)+'</h2><span class="chip">≈ '+estDuration(day)+' min</span></div>';
+  day.items.forEach((it,i)=>{const ex=S.exercises[it.ex];h+='<div class="list-item"><div class="sp"><b>'+(i+1)+'. '+esc(ex.name)+'</b><br><small>'+it.sets+' × '+it.repMin+'–'+it.repMax+' · RIR '+it.rirLo+(it.rirHi!==it.rirLo?'–'+it.rirHi:'')+' · '+fmtRest(it.rest)+' · tempo 3/1/2'+(it.acc?' · accesorio':'')+(it.ss?' · superserie':'')+'</small></div><button class="btn sm ghost" data-act="mv" data-day="'+day.id+'" data-i="'+i+'" data-d="-1">↑&#xFE0E;</button><button class="btn sm ghost" data-act="mv" data-day="'+day.id+'" data-i="'+i+'" data-d="1">↓&#xFE0E;</button><button class="btn sm" data-act="edit" data-day="'+day.id+'" data-i="'+i+'">✎&#xFE0E;</button></div>'});
   h+='<button class="btn sm" style="margin-top:8px" data-act="addex" data-day="'+day.id+'">+ Añadir ejercicio</button></div>';
  }
  h+='<p class="mu" style="font-size:12px;text-align:center">Cambiar o quitar un ejercicio NO borra su historial. <a href="#" data-act="resetprog">Restaurar el programa original</a></p>';
@@ -1012,6 +1010,8 @@ V.addEventListener('click',e=>{
  if(b.tagName==='A')e.preventDefault();
  switch(a){
   case 'start': if(S.activeId){toast('Ya tienes una sesión abierta');return} startSession(b.dataset.day);break;
+  case 'back':{if(s&&sessionProgress(s).dn===0){S.sessions=S.sessions.filter(x=>x.id!==s.id);S.activeId=null;save()}else homeView=true;stopTimer();render();window.scrollTo(0,0);break}
+  case 'resume': homeView=false;render();window.scrollTo(0,0);break;
   case 'wk': weekOff=Math.min(0,weekOff+Number(b.dataset.v));render();break;
   case 'pickpast':{if(S.activeId){toast('Ya tienes una sesión abierta');return}
    const ds=b.dataset.date, pd=plannedDay(ds), have=S.sessions.filter(x=>x.date===ds&&x.done);
