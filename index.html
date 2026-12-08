@@ -147,8 +147,8 @@ th{color:var(--mu);font-weight:600}
 <script>
 "use strict";
 /* ================== CONTENIDO DEL PROGRAMA ================== */
-const APP_VERSION = 2;
-const MUSC = {gm:'Glúteo mayor',gmed:'Glúteo medio/menor',quad:'Cuádriceps',ham:'Isquios',upback:'Espalda alta',rear:'Deltoide posterior',er:'Rotadores externos',lat:'Dorsal',chest:'Pectoral',bic:'Bíceps',tri:'Tríceps',lumbar:'Lumbar'};
+const APP_VERSION = 3;
+const MUSC = {gm:'Glúteo mayor',gmed:'Glúteo medio/menor',quad:'Cuádriceps',ham:'Isquios',upback:'Espalda alta',rear:'Deltoide posterior',er:'Rotadores externos',lat:'Dorsal',chest:'Pectoral',bic:'Bíceps',tri:'Tríceps',lumbar:'Lumbar',add:'Aductores'};
 
 const EX = {
  ht:{name:'Hip thrust en máquina',icon:'thrust',inc:5,uni:false,
@@ -181,7 +181,7 @@ const EX = {
  abd:{name:'Abductora inclinada hacia delante',icon:'abd',inc:5,uni:false,
   p:'Glúteo medio y menor, fibras superiores del glúteo mayor',s:'Tensor de la fascia lata',
   vol:{gmed:1},
-  why:'Referencia 4 de tu foto. Desarrolla la parte lateral y superior de la cadera. Al inclinarte la cadera se flexiona y las fibras altas del glúteo mayor participan más (evidencia anatómica y EMG; datos de hipertrofia escasos). Volumen moderado: NO sustituye la extensión de cadera.',
+  why:'Referencia 4 de tu foto. Desarrolla la parte lateral y superior de la cadera. Al inclinarte la cadera se flexiona y las fibras altas del glúteo mayor participan más (evidencia anatómica y EMG; datos de hipertrofia escasos). Va siempre la última: UNA serie al fallo antes de irte, para rematar sin quitar energía a lo importante. NO sustituye la extensión de cadera.',
   cues:['Tronco inclinado hacia delante, manos en la máquina, cadera atrás en el borde del asiento.','Abre empujando con la parte exterior de las rodillas; 1 s abierta.','Cierra controlando hasta casi juntar las piernas, 1 s ahí, sin que las placas toquen.'],
   rom:'Completo: de casi cerrada (estiramiento) a abierta del todo.',
   err:['Balancearse con el tronco para mover más peso.','Recorridos de 10 cm con demasiada carga.','Dejar caer las placas entre repeticiones.'],
@@ -196,15 +196,15 @@ const EX = {
   err:['Levantar la cadera del asiento.','Soltar el peso en la vuelta.'],
   short:'Adelanta el respaldo al máximo; si aún sobra espacio, pon un cojín detrás de la espalda. La almohadilla del tobillo va justo encima del talón y la del muslo, firme.',
   alt:'Curl femoral tumbado; curl en polea de pie.'},
- slrdl:{name:'Peso muerto rumano unilateral en polea sobre step',icon:'slhinge',inc:2.5,uni:true,
+ slrdl:{name:'Peso muerto rumano unilateral en polea sobre banco',icon:'slhinge',inc:2.5,uni:true,
   p:'Glúteo mayor (pierna de delante), isquios',s:'Glúteo medio, aductores',
   vol:{gm:1,ham:.75,gmed:.25},
-  why:'Referencia 3 de tu foto (la importante). Mucha tensión con el glúteo alargado. Al subirte a un step ganas recorrido abajo, que es justo donde más trabaja el glúteo. El pie de atrás de puntillas y la mano libre en la máquina quitan el equilibrio como factor limitante. Abre el viernes porque es el que más pierde si se hace con fatiga.',
-  cues:['Polea en la posición más baja, con asa. Pon un step (10–20 cm) delante de la polea y súbete mirando hacia ella.','Pierna que trabaja delante, pie plano en el step. La otra un poco atrás, solo de puntillas: casi todo el peso va en la de delante.','Agarra el asa con la mano contraria a la pierna que trabaja; la otra mano, si hace falta, en la máquina para no perder el equilibrio.','Rodilla algo flexionada y fija; lleva la cadera hacia atrás con la espalda neutra y el asa bajando pegada a la pierna, sin abrir la cadera.','Baja hasta el estiramiento fuerte del glúteo (el step te deja bajar más), 1 s, y sube empujando la cadera hacia delante apretando el glúteo.'],
-  rom:'Hasta el máximo estiramiento de glúteo e isquios con la pelvis cuadrada; gracias al step, el asa puede bajar por debajo del nivel del pie.',
+  why:'Referencia 3 de tu foto (la importante). Mucha tensión con el glúteo alargado. Al subirte a un banco ganas recorrido abajo, que es justo donde más trabaja el glúteo. El pie de atrás de puntillas y la mano libre en la máquina quitan el equilibrio como factor limitante. Abre el viernes porque es el que más pierde si se hace con fatiga.',
+  cues:['Polea en la posición más baja, con asa. Pon un banco plano delante de la polea y súbete mirando hacia ella.','Pierna que trabaja delante, pie plano en el banco. La otra un poco atrás, solo de puntillas: casi todo el peso va en la de delante.','Agarra el asa con la mano contraria a la pierna que trabaja; la otra mano, si hace falta, en la máquina para no perder el equilibrio.','Rodilla algo flexionada y fija; lleva la cadera hacia atrás con la espalda neutra y el asa bajando pegada a la pierna, sin abrir la cadera.','Baja hasta el estiramiento fuerte del glúteo (el banco te deja bajar más), 1 s, y sube empujando la cadera hacia delante apretando el glúteo.'],
+  rom:'Hasta el máximo estiramiento de glúteo e isquios con la pelvis cuadrada; gracias al banco, el asa puede bajar por debajo del nivel del pie.',
   err:['Abrir o rotar la cadera al bajar.','Doblar mucho la rodilla y convertirlo en sentadilla.','Tirar con el brazo o la espalda: el brazo solo cuelga.','Cargar peso en la pierna de atrás.'],
-  short:'Step de aeróbic de 10–20 cm (o 2–3 discos grandes apilados). Polea al mínimo. Straps si limita el agarre.',
-  alt:'RDL unilateral con mancuerna sobre step; RDL B-stance en Smith.'},
+  short:'Banco plano estable, pegado a la polea y que no se mueva. Polea al mínimo. Si el banco te queda muy alto para subir con seguridad, usa uno más bajo o un cajón. Straps si limita el agarre.',
+  alt:'RDL unilateral con mancuerna sobre banco; RDL B-stance en Smith.'},
  hyp:{name:'Hiperextensión 45° (sesgo glúteo)',icon:'hyper',inc:2.5,uni:false,
   p:'Glúteo mayor',s:'Isquios, erectores (isométrico)',
   vol:{gm:1,ham:.5,lumbar:.25},
@@ -286,6 +286,15 @@ const EX = {
   err:['Despegar la pelvis abajo (redondea la lumbar).','Rodillas hacia dentro.','Recorridos cortos con mucho peso.','Bloquear las rodillas arriba.'],
   short:'Respaldo en una inclinación que te deje bajar profundo sin despegar la pelvis. Si el recorrido queda corto, acerca el asiento a la plataforma.',
   alt:'Sentadilla hack; zancada inversa en Smith; sentadilla goblet con talones elevados.'},
+ add:{name:'Aductora en máquina',icon:'addu',inc:5,uni:false,
+  p:'Aductores (sobre todo aductor mayor)',s:'—',
+  vol:{add:1},
+  why:'El aductor mayor también extiende la cadera y da volumen a la parte interna y alta del muslo, justo debajo del glúteo. Un ejercicio en cada día de pierna, 2 series.',
+  cues:['Espalda apoyada y cadera atrás en el asiento.','Cierra apretando las piernas, 1 s juntas.','Vuelve en 2–3 s hasta notar el estiramiento en la parte interna, sin que las placas toquen.'],
+  rom:'De la apertura máxima cómoda (estirado) a piernas juntas.',
+  err:['Rebotar en la apertura.','Abrir más de lo que permite tu cadera.','Soltar el peso en la vuelta.'],
+  short:'Ajusta la apertura inicial a un estiramiento cómodo. Si el asiento es profundo, pon un cojín o toalla detrás.',
+  alt:'Aducción en polea de pie; sentadilla sumo con mancuerna.'},
  /* biblioteca extra (no programados) */
  pd:{name:'Jalón agarre neutro (opcional)',icon:'row',inc:2.5,uni:false,p:'Dorsal, redondo mayor',s:'Bíceps, romboides',vol:{lat:1,bic:.25},why:'Solo si se estanca la fuerza de tracción. No es prioritario para tu objetivo estético.',cues:['Pecho alto, tira de los codos hacia los costados.'],rom:'Completo.',err:['Tirar con impulso.'],short:'Ajusta la almohadilla de los muslos.',alt:'Jalón en máquina.'},
  pushd:{name:'Extensión de tríceps en polea (pushdown)',icon:'ohext',inc:1.25,uni:false,p:'Tríceps',s:'—',vol:{tri:1},why:'Alternativa si la extensión sobre la cabeza molesta en el hombro.',cues:['Codos pegados, extiende del todo.'],rom:'Completo.',err:['Mover los hombros.'],short:'—',alt:'—'},
@@ -298,12 +307,12 @@ const EX = {
 function slot(ex,sets,repMin,repMax,rirLo,rirHi,rest,tempo,extra){return Object.assign({ex,sets,repMin,repMax,rirLo,rirHi,rest,tempo},extra||{})}
 const PROGRAM = {
  days:[
-  {id:'A',name:'Pierna A',short:'Pierna A',goal:'Glúteo mayor (fuerte en hip thrust + estiramiento en RDL), glúteo medio, cuádriceps controlado, isquios moderados.',warm:'8 min: 5 min de bici o cinta + 2–3 series de aproximación del primer ejercicio (≈50 % × 8, 70 % × 5, 85 % × 2).',
-   items:[slot('ht',3,6,10,1,2,165,[2,0,1,1]),slot('rdl',3,6,10,2,2,150,[3,1,1,0]),slot('bss',2,8,12,2,2,90,[3,1,1,0]),slot('abd',3,12,20,0,1,75,[2,1,1,1]),slot('lc',2,10,15,1,1,90,[3,1,1,0],{acc:true})]},
+  {id:'A',name:'Pierna A',short:'Pierna A',goal:'Glúteo mayor (fuerte en hip thrust + estiramiento en RDL), cuádriceps controlado, isquios moderados, aductores y remate de abductora.',warm:'8 min: 5 min de bici o cinta + 2–3 series de aproximación del hip thrust (≈50 % × 8, 70 % × 5, 85 % × 2).',
+   items:[slot('ht',3,6,10,1,2,165,[2,0,1,1]),slot('rdl',3,6,10,2,2,150,[3,1,1,0]),slot('bss',2,8,12,2,2,90,[3,1,1,0]),slot('lc',2,10,15,1,1,90,[3,1,1,0],{acc:true}),slot('add',2,10,15,1,1,75,[2,1,1,1],{acc:true}),slot('abd',1,15,25,0,0,0,[2,1,1,1],{fail:true})]},
   {id:'U',name:'Tren superior',short:'Tren sup.',goal:'Espalda alta y deltoides posterior (sin ensanchar el dorsal), pectoral superior, brazos. Hombro sano.',warm:'5–6 min: rotaciones de hombro con banda + 2 series de aproximación del press.',
    items:[slot('inc',3,6,10,1,2,150,[3,1,1,0]),slot('row',3,8,12,1,2,120,[2,1,1,1]),slot('rfly',3,12,20,0,1,75,[2,1,1,0]),slot('fp',2,12,20,1,1,60,[2,0,1,1],{acc:true}),slot('cfly',2,10,15,1,1,75,[2,1,1,0],{acc:true}),slot('bcurl',3,10,15,1,1,60,[2,1,1,0],{ss:'Brazos'}),slot('ohext',3,10,15,1,1,60,[2,1,1,0],{ss:'Brazos'})]},
-  {id:'B',name:'Pierna B',short:'Pierna B',goal:'Glúteo en estiramiento (RDL unilateral sobre step), cuádriceps de mantenimiento (prensa), hip thrust en más repeticiones, hiperextensión y abducción.',warm:'8 min: bici + 2 series ligeras de RDL unilateral por lado + 1–2 series ligeras de prensa.',
-   items:[slot('slrdl',3,8,12,1,2,75,[3,1,1,0]),slot('lp',3,8,12,1,2,120,[3,0,1,0]),slot('ht',3,10,15,1,1,120,[2,0,1,2]),slot('hyp',2,12,15,1,1,75,[2,1,1,1],{acc:true}),slot('abd',3,15,25,0,1,75,[2,1,1,1])]}
+  {id:'B',name:'Pierna B',short:'Pierna B',goal:'Hip thrust en más repeticiones, cuádriceps de mantenimiento (prensa), glúteo en estiramiento (RDL unilateral sobre banco), aductores, hiperextensión y remate de abductora.',warm:'8 min: bici + 2 series de aproximación del hip thrust.',
+   items:[slot('ht',3,10,15,1,1,120,[2,0,1,2]),slot('lp',3,8,12,1,2,120,[3,0,1,0]),slot('slrdl',3,8,12,1,2,75,[3,1,1,0]),slot('add',2,10,15,1,1,75,[2,1,1,1],{acc:true}),slot('hyp',2,12,15,1,1,75,[2,1,1,1],{acc:true}),slot('abd',1,15,25,0,0,0,[2,1,1,1],{fail:true})]}
  ],
  // Mar-Mié-Jue: B pasa a "ligera" (48 h tras A)
  light:{B:{ht:{sets:2},lp:{sets:2},hyp:{sets:2},slrdl:{rirLo:2,rirHi:3}}}
@@ -326,7 +335,7 @@ function migrate(s){
  for(const k of Object.keys(d)) if(s[k]===undefined) s[k]=d[k];
  for(const k of Object.keys(d.settings)) if(s.settings[k]===undefined) s.settings[k]=d.settings[k];
  for(const id of Object.keys(EX)) if(!s.exercises[id]) s.exercises[id]=clone(EX[id]);
- if((s.v||1)<2){ s.program=clone(PROGRAM); for(const id of ['slrdl','lp']) s.exercises[id]=clone(EX[id]); }
+ if((s.v||1)<3){ s.program=clone(PROGRAM); for(const id of ['slrdl','lp','add','abd']) s.exercises[id]=clone(EX[id]); }
  s.v=APP_VERSION; return s;
 }
 let S;
@@ -444,6 +453,7 @@ function recFor(day,item,dateStr,excludeId){
  const h=histFor(day.id,item.ex,excludeId);
  const other=h.length?null:bestE1(item.ex,excludeId);
  const r=E.recommend(rx,ex.inc||2.5,h,other);
+ if(item.fail&&r.action==='calib') r.msg='Una sola serie al fallo antes de irte: elige un peso con el que llegues a '+rx.repMin+'–'+rx.repMax+' reps y sigue hasta que no salga ninguna más con buena técnica.';
  if(rx.deload&&r.w!=null){r.msg='Semana de descarga: '+rx.sets+' series, RIR '+rx.rirLo+'–'+rx.rirHi+'. Mismo peso o algo menos; nada de buscar récords. '+(h.length?'Peso de referencia: '+h[0][0].w+' kg.':'');if(h.length)r.w=h[0][0].w;r.action='deload'}
  return {rx,rec:r};
 }
@@ -464,6 +474,7 @@ const ICONS={
  thrust:'<rect x="2" y="26" width="16" height="6" rx="2" fill="currentColor" opacity=".25"/><circle cx="10" cy="19" r="4"/><path d="M14 23 L33 21 L45 24 L45 40 M2 42 H62"/><path d="M33 36 V28 M30 31 L33 27 L36 31" stroke="var(--ac)"/><circle cx="33" cy="22" r="4.5" fill="var(--ac)" stroke="none" opacity=".55"/>',
  hinge:'<circle cx="11" cy="13" r="4"/><path d="M14 16 L31 22 L33 32 L31 42 M15 17 L17 31 M9 31 H23 M2 42 H62"/><circle cx="31" cy="21" r="4.5" fill="var(--ac)" stroke="none" opacity=".55"/>',
  slhinge:'<path d="M4 4 V42" opacity=".5"/><circle cx="6" cy="38" r="2"/><path d="M8 37 L21 31" stroke-dasharray="2 2.5"/><rect x="26" y="36" width="28" height="6" rx="1.5" fill="currentColor" opacity=".25" stroke="none"/><circle cx="17" cy="16" r="4"/><path d="M21 18 L40 20 L37 28 L35 36 M40 20 L46 28 L49 36 M24 19 L22 31"/><path d="M2 42 H62"/><circle cx="40" cy="20" r="4.5" fill="var(--ac)" stroke="none" opacity=".55"/>',
+ addu:'<circle cx="32" cy="7" r="4"/><path d="M32 11 V27 M32 27 L18 33 L18 43 M32 27 L46 33 L46 43 M22 16 L32 15 L42 16"/><path d="M6 33 H13 M10 30 L13 33 L10 36 M58 33 H51 M54 30 L51 33 L54 36" stroke="var(--ac)"/><path d="M24 30 L26 38 M40 30 L38 38" stroke="var(--ac)" opacity=".55" stroke-width="4"/>',
  legpress:'<path d="M6 42 L16 22" opacity=".3" stroke-width="5"/><circle cx="17" cy="16" r="4"/><path d="M18 21 L24 36 L36 22 L46 30 M20 25 L30 30"/><path d="M50 25 L42 35" stroke-width="3.5"/><path d="M48 30 L60 16" opacity=".35"/><path d="M2 42 H62"/><circle cx="35" cy="23" r="4" fill="var(--ac)" stroke="none" opacity=".55"/>',
  split:'<circle cx="37" cy="6" r="4"/><path d="M35 10 L29 24 L39 32 L39 42 M29 24 L23 35 L13 30 M33 13 L41 20"/><rect x="4" y="30" width="13" height="5" rx="1" fill="currentColor" opacity=".25" stroke="none"/><path d="M2 42 H62"/><circle cx="29" cy="24" r="4.5" fill="var(--ac)" stroke="none" opacity=".55"/>',
  abd:'<circle cx="32" cy="7" r="4"/><path d="M32 11 V27 M32 27 L18 33 L18 43 M32 27 L46 33 L46 43 M22 16 L32 15 L42 16"/><path d="M12 33 H6 M9 30 L6 33 L9 36 M52 33 H58 M55 30 L58 33 L55 36" stroke="var(--ac)"/><circle cx="24" cy="27" r="4" fill="var(--ac)" stroke="none" opacity=".55"/><circle cx="40" cy="27" r="4" fill="var(--ac)" stroke="none" opacity=".55"/>',
@@ -544,7 +555,7 @@ function startSession(dayId,dateStr){
  for(const it of day.items){
   const {rx,rec}=recFor(day,it,td,s.id);
   s.ex[it.ex]={rx:{sets:rx.sets,repMin:rx.repMin,repMax:rx.repMax,rirLo:rx.rirLo,rirHi:rx.rirHi},deload:!!rx.deload,rec:{w:rec.w,reps:rec.reps,action:rec.action},fb:null,note:'',
-   sets:Array.from({length:rx.sets},(_,i)=>({w:rec.w==null?'':rec.w,r:rec.reps[i]||rec.reps[0],rir:rec.action==='calib'?3:rx.rirLo,done:false}))};
+   sets:Array.from({length:rx.sets},(_,i)=>({w:rec.w==null?'':rec.w,r:rec.reps[i]||rec.reps[0],rir:it.fail?0:(rec.action==='calib'?3:rx.rirLo),done:false}))};
  }
  S.sessions.push(s);S.activeId=s.id;open=new Set([day.items[0].ex]);save();render();window.scrollTo(0,0);
 }
@@ -590,7 +601,7 @@ function exCard(s,day,it,idx){
  const ex=S.exercises[it.ex], e=s.ex[it.ex], rx=e.rx;
  const dn=e.sets.filter(x=>x.done).length, isOpen=open.has(it.ex);
  const all=dn>=e.sets.length;
- let h='<div class="ex '+(all?'alldone':'')+'" id="ex-'+it.ex+'"><div class="exh" data-act="toggle" data-ex="'+it.ex+'">'+icon(ex.icon)+'<div class="t"><b>'+(idx+1)+'. '+esc(ex.name)+'</b><small>'+rx.sets+' × '+rx.repMin+'–'+rx.repMax+(ex.uni?' /lado':'')+' · RIR '+rx.rirLo+(rx.rirHi!==rx.rirLo?'–'+rx.rirHi:'')+' · '+fmtRest(it.rest)+(it.ss?' · <span style="color:var(--ac)">superserie '+esc(it.ss)+'</span>':'')+'</small></div><span class="chip '+(all?'ok':'')+'">'+dn+'/'+e.sets.length+'</span></div>';
+ let h='<div class="ex '+(all?'alldone':'')+'" id="ex-'+it.ex+'"><div class="exh" data-act="toggle" data-ex="'+it.ex+'">'+icon(ex.icon)+'<div class="t"><b>'+(idx+1)+'. '+esc(ex.name)+'</b><small>'+rx.sets+' × '+rx.repMin+'–'+rx.repMax+(ex.uni?' /lado':'')+(it.fail?' · AL FALLO · última del día':' · RIR '+rx.rirLo+(rx.rirHi!==rx.rirLo?'–'+rx.rirHi:'')+' · '+fmtRest(it.rest))+(it.ss?' · <span style="color:var(--ac)">superserie '+esc(it.ss)+'</span>':'')+'</small></div><span class="chip '+(all?'ok':'')+'">'+dn+'/'+e.sets.length+'</span></div>';
  if(isOpen){
   h+='<div class="exb">';
   h+='<div class="rec">'+recLine(s,day,it)+'</div>';
@@ -672,7 +683,7 @@ function checkSet(row){
   let rest=it?it.rest:90;
   if(it&&it.ss){const pair=day.items.filter(t=>t.ss===it.ss);const pos=pair.findIndex(t=>t.ex===exId);if(pos<pair.length-1){rest=15}}
   if(ex.uni&&!allDone) rest=Math.max(rest,60);
-  if(!s.past) startTimer(rest,allDone?'Descanso · siguiente ejercicio':'Descanso');
+  if(!s.past&&rest>0) startTimer(rest,allDone?'Descanso · siguiente ejercicio':'Descanso');
   if(allDone){const idx=day.items.findIndex(t=>t.ex===exId);let nxt=day.items[idx+1];if(it&&it.ss){const nxs=day.items.find(t=>t.ss===it.ss&&s.ex[t.ex].sets.some(z=>!z.done));if(nxs)nxt=nxs}if(nxt){open.delete(exId);open.add(nxt.ex)}}
   else if(it&&it.ss){const pair=day.items.filter(t=>t.ss===it.ss);pair.forEach(t=>open.add(t.ex))}
  } else e.fb=e.sets.some(z=>z.done)?e.fb:null;
@@ -740,7 +751,7 @@ function renderProg(){
  // series semanales
  const ws=weeklySets(wk), pl=plannedSets();
  h+='<div class="card"><b>Series esta semana</b> <small>(la raya = lo planificado)</small>';
- for(const m of ['gm','gmed','quad','ham','upback','rear','chest','bic','tri','lat']){const v=ws[m],p=pl[m];const mx=Math.max(p,v,1)*1.15;h+='<div class="hbar"><span>'+MUSC[m]+'</span><div class="bar"><i style="width:'+Math.min(100,v/mx*100)+'%"></i><s style="left:'+(p/mx*100)+'%"></s></div><small>'+fmt1(v)+'/'+fmt1(p)+'</small></div>'}
+ for(const m of ['gm','gmed','add','quad','ham','upback','rear','chest','bic','tri','lat']){const v=ws[m],p=pl[m];const mx=Math.max(p,v,1)*1.15;h+='<div class="hbar"><span>'+MUSC[m]+'</span><div class="bar"><i style="width:'+Math.min(100,v/mx*100)+'%"></i><s style="left:'+(p/mx*100)+'%"></s></div><small>'+fmt1(v)+'/'+fmt1(p)+'</small></div>'}
  h+='<p class="mu" style="font-size:12px">Series "efectivas" ponderadas: un RDL cuenta 1 para glúteo y 1 para isquios; el hip thrust, 0,25 para isquios, etc.</p></div>';
  // por ejercicio
  const exIds=[...new Set(done.flatMap(s=>Object.keys(s.ex)))].filter(id=>S.exercises[id]);
