@@ -65,6 +65,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .exb{padding:0 14px 14px}
 .rec{background:var(--card2);border-radius:12px;padding:10px 12px;margin:6px 0 10px;font-size:14px}
 .rec b{color:var(--ac)}
+.avatar{width:64px;height:64px;border-radius:50%;border:2px solid var(--tx);object-fit:cover;flex:none}
 .lbl{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);margin-bottom:4px}
 .prev{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .prev span{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:13px;font-variant-numeric:tabular-nums}
@@ -551,7 +552,7 @@ function renderHoy(){
  const a=activeSession();
  if(a){renderSession(a);return}
  const td=today(), pd=plannedDay(td);
- let h='<div class="row"><div class="sp"><small>'+fmtD(td)+(S.settings.blockStart?' · Semana '+blockWeek(td)+' · '+phase(td):'')+'</small><h1>'+(S.name?'Hola, '+esc(S.name):'Hola, Rosita')+'</h1></div></div>';
+ let h='<div class="row"><div class="sp"><small>'+fmtD(td)+(S.settings.blockStart?' · Semana '+blockWeek(td)+' · '+phase(td):'')+'</small><h1>'+(S.name?'Hola, '+esc(S.name):'Hola, Rosita')+'</h1></div><img class="avatar" src="avatar.png" alt=""></div>';
  h+=weekStrip();
  const w=blockWeek(td);
  if(S.settings.blockStart&&w>=8) h+='<div class="banner ac"><b>Bloque terminado.</b> Ve a <b>Datos → Enviar mis datos</b> y pásaselos a tu entrenador para ajustar el siguiente bloque. Mientras tanto puedes seguir entrenando igual.</div>';
