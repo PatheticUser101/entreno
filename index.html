@@ -552,7 +552,7 @@ function weekStrip(){
  for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);const ds=ymd(d);const pd=plannedDay(ds);
   const done=S.sessions.some(s=>s.date===ds&&s.done);
   const past=ds<today(), miss=pd&&!done&&past&&!S.sessions.some(s=>s.date===ds);
-  h+='<div class="'+(pd?'tr ':'')+(ds===today()?'td ':'')+(done?'dn ':'')+(miss?'miss':'')+'"'+(past?' data-act="pickpast" data-date="'+ds+'" style="cursor:pointer"':'')+'><b>'+DAYN[d.getDay()]+'</b>'+(pd?dayById(pd).short.replace('Pierna ','P. '):'—')+'</div>'}
+  h+='<div class="'+(pd?'tr ':'')+(ds===today()?'td ':'')+(done?'dn ':'')+(miss?'miss':'')+'"'+((past||(ds===today()&&done))?' data-act="pickpast" data-date="'+ds+'" style="cursor:pointer"':'')+'><b>'+DAYN[d.getDay()]+'</b>'+(pd?dayById(pd).short.replace('Pierna ','P. '):'—')+'</div>'}
  return h+'</div>';
 }
 function renderHoy(){
@@ -570,7 +570,7 @@ function renderHoy(){
  if(pd){
   const day=dayById(pd); const doneToday=S.sessions.find(s=>s.date===td&&s.dayId===pd&&s.done);
   h+='<div class="card"><div class="row"><div class="sp"><small>HOY TOCA</small><h2 style="margin:2px 0">'+DAYN[parseD(td).getDay()].toUpperCase()+' — '+esc(day.name.toUpperCase())+'</h2></div><span class="chip">≈ '+estDuration(day)+' min</span></div>'+(isDeload(td)?'<span class="chip warn">Semana de descarga</span> ':'')+(schedFor(td)==='X4'&&pd!=='U'?'<span class="chip">Versión ligera (semana de 4 días)</span>':'')+
-   objList(day,td)+'<div style="margin-top:12px">'+(doneToday?'<div class="banner ok">Hecho hoy ✓</div>':'<button class="btn pri full" data-act="start" data-day="'+pd+'">Empezar '+esc(day.name)+'</button>')+'</div></div>';
+   objList(day,td)+'<div style="margin-top:12px">'+(doneToday?'<div class="banner ok row"><span class="sp">Hecho hoy ✓</span><button class="btn sm" data-act="pickpast" data-date="'+td+'">Editar / eliminar</button></div>':'<button class="btn pri full" data-act="start" data-day="'+pd+'">Empezar '+esc(day.name)+'</button>')+'</div></div>';
  } else {
   const nx=nextSession(td);
   h+='<div class="card"><small>HOY</small><h2 style="margin:2px 0">Descanso</h2><p class="mu">Recuperar también es entrenar. '+(nx?'Próximo: <b>'+nx+'</b>.':'')+'</p></div>';
@@ -580,6 +580,21 @@ function renderHoy(){
  const last=sessionsSorted().find(s=>s.done);
  if(last) h+='<div class="card"><small>ÚLTIMA SESIÓN</small><div class="row" style="margin-top:4px"><b class="sp">'+esc(dayById(last.dayId)?dayById(last.dayId).name:last.dayId)+'</b><span class="mu">'+fmtD(last.date)+'</span></div>'+(last.status?'<p class="mu">Día '+({up:'bueno',norm:'normal',low:'bajo'}[last.status])+(last.perf?' · rendimiento '+last.perf+'/5':'')+'</p>':'')+'</div>';
  V.innerHTML=h;
+}
+function dayModal(ds){
+ const pd=plannedDay(ds), have=S.sessions.filter(x=>x.date===ds&&x.done);
+ let h='<h2>'+fmtD(ds)+'</h2>';
+ for(const x of have){const dn=dayById(x.dayId);const n=Object.values(x.ex).reduce((a,e)=>a+e.sets.filter(z=>z.done).length,0);
+  h+='<div class="card"><b>'+esc(dn?dn.name:x.dayId)+'</b> <small class="mu">· '+n+' series</small><div class="row" style="margin-top:8px"><button class="btn sp" data-m="edit:'+x.id+'">Editar</button><button class="btn sp" data-m="del:'+x.id+'">Eliminar</button></div></div>'}
+ if(ds<today()||!have.length) h+='<p class="mu">'+(have.length?'¿Apuntar otra sesión?':'¿Qué sesión hiciste ese día?')+'</p><div style="display:grid;gap:8px">'+S.program.days.map(d=>'<button class="btn '+(d.id===pd&&!have.length?'pri':'')+' full" data-m="new:'+d.id+'">'+esc(d.name)+'</button>').join('')+'</div>';
+ h+='<button class="btn ghost full" style="margin-top:8px" data-m="close">Cerrar</button>';
+ modal(h,(root,act,btn)=>{
+  const [k,id]=act.split(':');
+  if(k==='new'){closeModal();startSession(id,ds);return}
+  if(k==='edit'){const x=S.sessions.find(z=>z.id===id);if(!x)return;x.done=false;x.past=x.date<today();S.activeId=x.id;homeView=false;open=new Set(Object.keys(x.ex).filter(k=>x.ex[k].sets.some(z=>z.done)));save();closeModal();render();window.scrollTo(0,0);return}
+  if(k==='del'){btn.textContent='¿Seguro? Toca otra vez para borrarlo';btn.classList.add('pri');btn.dataset.m='del2:'+id;return}
+  if(k==='del2'){S.sessions=S.sessions.filter(z=>z.id!==id);save();closeModal();render();toast('Eliminado');return}
+ });
 }
 function objList(day,td){
  let rows='';
@@ -1025,10 +1040,7 @@ V.addEventListener('click',e=>{
   case 'resume': homeView=false;render();window.scrollTo(0,0);break;
   case 'wk': weekOff=Math.min(0,weekOff+Number(b.dataset.v));render();break;
   case 'pickpast':{if(S.activeId){toast('Ya tienes una sesión abierta');return}
-   const ds=b.dataset.date, pd=plannedDay(ds), have=S.sessions.filter(x=>x.date===ds&&x.done);
-   modal('<h2>Apuntar '+fmtD(ds)+'</h2>'+(have.length?'<p class="mu">Ya apuntaste: '+have.map(x=>esc(dayById(x.dayId)?dayById(x.dayId).name:x.dayId)).join(', ')+'</p>':'')+'<p class="mu">¿Qué sesión hiciste ese día?</p><div style="display:grid;gap:8px">'+S.program.days.map(d=>'<button class="btn '+(d.id===pd?'pri':'')+' full" data-m="'+d.id+'">'+esc(d.name)+'</button>').join('')+'<button class="btn ghost full" data-m="close">Cancelar</button></div>',
-    (root,act)=>{closeModal();startSession(act,ds)});
-   break}
+   dayModal(b.dataset.date);break}
   case 'startpast':{if(S.activeId){toast('Ya tienes una sesión abierta');return}
    const ds=b.dataset.date||(document.getElementById('pastDate')||{}).value;
    if(!ds||ds>=today()){toast('Elige una fecha anterior a hoy');return}
