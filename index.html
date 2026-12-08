@@ -940,7 +940,7 @@ function blockCard(td){
 function renderDatos(){
  const td=today();
  const le=S.settings.lastExport;
- let h='<h1>Datos</h1>'+blockCard(td);
+ let h='<h1>Datos</h1>';
  h+='<div class="card"><label class="f">Tu nombre (opcional)</label><input class="inp" id="pname" value="'+esc(S.name)+'" placeholder="Para el saludo"></div>';
  h+='<div class="card"><b>Enviar mis datos</b><p class="mu" style="font-size:13px">Crea un archivo con TODO (entrenos, check-ins, medidas y la rutina) más un resumen. Envíalo por WhatsApp o guárdalo en Archivos/iCloud. Sirve de copia de seguridad y para ajustar el programa.</p><button class="btn pri full" data-act="share">Enviar mis datos</button><p class="mu" style="font-size:12px;margin-top:6px">Última copia: '+(le?new Date(le).toLocaleDateString('es-ES')+' ('+Math.floor((Date.now()-le)/864e5)+' días)':'nunca')+'</p>';
  h+='<div class="grid2"><button class="btn" data-act="dljson">Descargar .json</button><button class="btn" data-act="csv">Exportar CSV</button><button class="btn" data-act="copysum">Copiar resumen</button><button class="btn" data-act="import">Importar archivo</button></div></div>';
