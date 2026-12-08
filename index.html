@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Rosita">
 <meta name="theme-color" content="#000000">
 <title>Rosita</title>
+<link rel="icon" type="image/png" href="favicon.png">
 <style>
 :root{--bg:#000;--card:#0e0e0e;--card2:#191919;--line:#2a2a2a;--tx:#fff;--mu:#8c8c8c;--ac:#fff;--acs:rgba(255,255,255,.09);--ok:#fff;--oks:rgba(255,255,255,.1);--warn:#e6e6e6;--warns:rgba(255,255,255,.06);--bad:#fff;--on:#000;--r:16px}
 @media (prefers-color-scheme: light){:root{--bg:#fff;--card:#fff;--card2:#f2f2f2;--line:#e2e2e2;--tx:#000;--mu:#6e6e6e;--ac:#000;--acs:rgba(0,0,0,.06);--ok:#000;--oks:rgba(0,0,0,.06);--warn:#222;--warns:rgba(0,0,0,.045);--bad:#000;--on:#fff}}
@@ -147,8 +148,8 @@ th{color:var(--mu);font-weight:600}
 <script>
 "use strict";
 /* ================== CONTENIDO DEL PROGRAMA ================== */
-const APP_VERSION = 3;
-const MUSC = {gm:'Glúteo mayor',gmed:'Glúteo medio/menor',quad:'Cuádriceps',ham:'Isquios',upback:'Espalda alta',rear:'Deltoide posterior',er:'Rotadores externos',lat:'Dorsal',chest:'Pectoral',bic:'Bíceps',tri:'Tríceps',lumbar:'Lumbar',add:'Aductores'};
+const APP_VERSION = 4;
+const MUSC = {gm:'Glúteo mayor',gmed:'Glúteo medio/menor',quad:'Cuádriceps',ham:'Isquios',upback:'Espalda alta',rear:'Deltoide posterior',er:'Rotadores externos',lat:'Dorsal',chest:'Pectoral',bic:'Bíceps',tri:'Tríceps',lumbar:'Lumbar',add:'Aductores',side:'Deltoides lateral'};
 
 const EX = {
  ht:{name:'Hip thrust en máquina',icon:'thrust',inc:5,uni:false,
@@ -214,15 +215,15 @@ const EX = {
   err:['Hiperextender la lumbar arriba.','Almohadilla demasiado alta: bloquea la cadera.','Moverse con la columna en lugar de con la cadera.'],
   short:'Ajusta el soporte para que la almohadilla quede bajo la cadera. Si los pies no llegan bien al reposapiés, súbelo o pon calzas.',
   alt:'Pull-through en polea; reverse hyper.'},
- inc:{name:'Press inclinado 30° (máquina o Smith)',icon:'press',inc:2.5,uni:false,
+ inc:{name:'Press inclinado en Smith',icon:'smithinc',inc:2.5,uni:false,
   p:'Pectoral mayor (porción clavicular / superior)',s:'Deltoides anterior, tríceps',
   vol:{chest:1,tri:.5},
-  why:'Prioridad: pectoral superior. Con la inclinación (~30°) trabaja más la porción clavicular; la máquina o el Smith dan estabilidad para progresar sin depender del equilibrio.',
-  cues:['Banco a ~30°, no más (más inclinado = más hombro).','Escápulas juntas y hacia abajo, glúteos apoyados.','Baja a la parte alta del pecho con los codos a 45–60° del cuerpo.','1 s abajo con el pecho estirado, sin rebotar; empuja.'],
-  rom:'Profundo, hasta notar el pecho estirado sin dolor de hombro.',
-  err:['Banco demasiado inclinado.','Rebotar en el pecho.','Despegar los glúteos.'],
-  short:'En máquina, ajusta el asiento para que los agarres queden a media altura del pecho. Si no apoyas bien los pies, pon discos o un step debajo.',
-  alt:'Press inclinado con mancuernas.'},
+  why:'El ejercicio de pecho que pediste: pectoral superior. Con el banco a ~30° trabaja más la parte alta del pecho, y el Smith da estabilidad para progresar sin depender del equilibrio.',
+  cues:['Banco inclinado a ~30° dentro del Smith, colocado para que la barra baje a la parte alta del pecho (debajo de las clavículas).','Escápulas juntas y hacia abajo, glúteos apoyados, pies firmes.','Baja en 3 s con los codos a 45–60° del cuerpo hasta rozar el pecho.','1 s abajo sin rebotar y empuja.'],
+  rom:'Hasta rozar la parte alta del pecho, sin dolor de hombro.',
+  err:['Banco demasiado inclinado (pasa al hombro).','Barra bajando al centro del pecho: mueve el banco.','Rebotar en el pecho.','Despegar los glúteos.'],
+  short:'Si no apoyas bien los pies, pon discos o un step debajo. Pon los topes de seguridad justo por debajo del pecho.',
+  alt:'Press inclinado en máquina; press inclinado con mancuernas.'},
  row:{name:'Remo con pecho apoyado, agarre abierto',icon:'row',inc:2.5,uni:false,
   p:'Romboides, trapecio medio, deltoides posterior',s:'Dorsal (menos con codos abiertos), bíceps',
   vol:{upback:1,rear:.5,lat:.5,bic:.25},
@@ -244,7 +245,7 @@ const EX = {
  fp:{name:'Face pull con rotación externa',icon:'facepull',inc:2.5,uni:false,
   p:'Deltoides posterior, infraespinoso y redondo menor',s:'Trapecio medio e inferior',
   vol:{rear:.5,er:1,upback:.5},
-  why:'Combina en un solo ejercicio el deltoides posterior y los rotadores externos (salud del hombro). Por eso no hace falta una rotación externa aparte.',
+  why:'Combina en un solo ejercicio el deltoides posterior y los rotadores externos (salud del hombro): incluye las rotaciones externas que pediste. Espalda alta sin ensanchar.',
   cues:['Polea a la altura de la frente, con cuerda.','Tira hacia la cara separando las manos y con los codos altos.','Al final, rota hacia fuera: manos detrás de las orejas, 1 s.'],
   rom:'Completo; termina con la rotación externa.',
   err:['Inclinarse hacia atrás.','Codos bajos (se convierte en remo).'],
@@ -297,11 +298,40 @@ const EX = {
   alt:'Aducción en polea de pie; sentadilla sumo con mancuerna.'},
  /* biblioteca extra (no programados) */
  pd:{name:'Jalón agarre neutro (opcional)',icon:'row',inc:2.5,uni:false,p:'Dorsal, redondo mayor',s:'Bíceps, romboides',vol:{lat:1,bic:.25},why:'Solo si se estanca la fuerza de tracción. No es prioritario para tu objetivo estético.',cues:['Pecho alto, tira de los codos hacia los costados.'],rom:'Completo.',err:['Tirar con impulso.'],short:'Ajusta la almohadilla de los muslos.',alt:'Jalón en máquina.'},
- pushd:{name:'Extensión de tríceps en polea (pushdown)',icon:'ohext',inc:1.25,uni:false,p:'Tríceps',s:'—',vol:{tri:1},why:'Alternativa si la extensión sobre la cabeza molesta en el hombro.',cues:['Codos pegados, extiende del todo.'],rom:'Completo.',err:['Mover los hombros.'],short:'—',alt:'—'},
+ pushd:{name:'Extensión de tríceps en polea (bilateral, cuerda)',icon:'pushd',inc:1.25,uni:false,p:'Tríceps',s:'—',vol:{tri:1},
+  why:'La extensión bilateral en polea que pediste. Va en superserie con el curl en polea para acabar rápido en la misma máquina.',
+  cues:['Polea alta con cuerda; de pie, un poco inclinada hacia delante.','Codos pegados al cuerpo y quietos.','Extiende del todo separando la cuerda abajo, 1 s.','Sube controlando hasta que el antebrazo pase de la horizontal.'],
+  rom:'De codo bien flexionado a extensión completa.',err:['Mover los codos o los hombros.','Echar el cuerpo encima del peso.'],
+  short:'Ajusta la polea a la altura máxima; si te levanta, da un paso atrás.',alt:'Extensión con barra recta o en V; extensión unilateral en polea.'},
  er:{name:'Rotación externa en polea',icon:'facepull',inc:1.25,uni:true,p:'Infraespinoso, redondo menor',s:'—',vol:{er:1},why:'Opcional si el face pull no te sienta bien.',cues:['Codo a 90°, junto al cuerpo o en abducción.'],rom:'Completo.',err:['Rotar el tronco.'],short:'Polea a la altura del codo.',alt:'Con banda.'},
  kb:{name:'Patada de glúteo en polea',icon:'hyper',inc:1.25,uni:true,p:'Glúteo mayor',s:'Isquios',vol:{gm:1},why:'Accesorio de glúteo de baja fatiga, por si hace falta más volumen.',cues:['Tronco inclinado, extiende la cadera sin arquear.'],rom:'Completo.',err:['Mover la lumbar.'],short:'Tobillera; polea baja.',alt:'Máquina de patada.'},
  rl:{name:'Zancada inversa en déficit (Smith)',icon:'split',inc:2.5,uni:true,p:'Glúteo mayor, cuádriceps',s:'Aductores',vol:{gm:1,quad:.75},why:'Alternativa a la búlgara.',cues:['Paso largo hacia atrás, tronco algo inclinado.'],rom:'Profundo.',err:['Paso corto.'],short:'Déficit bajo: 5–10 cm.',alt:'Búlgara.'},
- curl:{name:'Curl de bíceps en polea (bilateral)',icon:'bcurl',inc:1.25,uni:false,p:'Bíceps',s:'Braquial',vol:{bic:1},why:'Alternativa simple al curl bayesiano.',cues:['Codos quietos.'],rom:'Completo.',err:['Balanceo.'],short:'—',alt:'Curl con mancuernas.'}
+ curl:{name:'Curl de bíceps en polea (bilateral)',icon:'ccurl',inc:1.25,uni:false,p:'Bíceps',s:'Braquial',vol:{bic:1},
+  why:'El curl bilateral en polea que pediste. Tensión constante; en superserie con el tríceps.',
+  cues:['Polea baja con barra recta o EZ; de pie, cerca de la polea.','Codos quietos a los lados.','Sube hasta arriba, 1 s apretando; baja en 2–3 s hasta estirar del todo.'],
+  rom:'De codo estirado a flexión completa.',err:['Balancear el tronco.','Adelantar los codos.'],
+  short:'Polea al mínimo. Si la barra roza las piernas, da medio paso atrás.',alt:'Curl con cuerda en polea; curl con barra EZ.'},
+ crow:{name:'Remo en polea sentada, agarre abierto',icon:'crow',inc:2.5,uni:false,
+  p:'Romboides, trapecio medio, deltoides posterior',s:'Dorsal (poco con codos abiertos), bíceps',
+  vol:{upback:1,rear:.5,lat:.4,bic:.25},
+  why:'El remo con agarre abierto que pediste, en polea. Con barra ancha y los codos hacia fuera (60–75°), el trabajo va a la espalda alta y el deltoides posterior, no al dorsal: espalda más marcada sin ensancharla. Abre el día.',
+  cues:['Barra larga, agarre más ancho que los hombros; pies en el apoyo y rodillas algo flexionadas.','Tronco quieto y recto: no te balancees.','Tira hacia la parte baja del pecho con los codos abiertos y altos; 1 s juntando escápulas.','Vuelve en 2 s dejando que las escápulas se separen hacia delante (estiramiento).'],
+  rom:'De escápulas separadas (estirado) a escápulas juntas, codos por detrás del cuerpo.',
+  err:['Echar el tronco hacia atrás para mover más peso.','Codos pegados al cuerpo (pasa al dorsal).','Encoger los hombros.'],
+  short:'Si no llegas bien al apoyo de los pies, siéntate más adelante o pon un disco detrás de los pies.',
+  alt:'Remo en máquina con agarre abierto; remo con pecho apoyado.'},
+ dcurl:{name:'Curl de bíceps con mancuernas',icon:'dcurl',inc:1,uni:false,
+  p:'Bíceps',s:'Braquial, braquiorradial',vol:{bic:1},
+  why:'El curl convencional que pediste. Simple y fácil de progresar.',
+  cues:['De pie, codos a los lados y palmas hacia delante.','Sube girando un poco la palma hacia arriba; 1 s arriba.','Baja en 2–3 s hasta estirar el brazo del todo.'],
+  rom:'De brazo estirado a flexión completa.',err:['Balancear el cuerpo.','Adelantar los codos.','Bajar a medias.'],
+  short:'Mancuernas de incremento pequeño (1–2 kg) para poder progresar.',alt:'Curl con barra EZ; curl alterno.'},
+ lr:{name:'Elevaciones laterales con mancuerna',icon:'lraise',inc:1,uni:false,
+  p:'Deltoides lateral',s:'Trapecio superior (poco)',vol:{side:1},
+  why:'Hombro más redondeado por fuera. Ojo: ensancha los HOMBROS, no la espalda (no es dorsal). 4 series como pediste.',
+  cues:['De pie, un poco inclinada hacia delante, mancuernas a los lados.','Sube los brazos hacia fuera con los codos algo flexionados hasta la altura del hombro.','Sube con el codo, no con la mano; no encojas los hombros.','Baja en 2–3 s sin dejar caer.'],
+  rom:'De brazos abajo a la altura del hombro.',err:['Balancear el cuerpo.','Subir por encima del hombro encogiendo el trapecio.','Mucho peso con recorrido corto.'],
+  short:'Mancuernas ligeras: con 3–6 kg suele ser suficiente. Mejor reps limpias que peso.',alt:'Elevación lateral en polea; máquina de laterales.'},
 };
 
 function slot(ex,sets,repMin,repMax,rirLo,rirHi,rest,tempo,extra){return Object.assign({ex,sets,repMin,repMax,rirLo,rirHi,rest,tempo},extra||{})}
@@ -309,8 +339,8 @@ const PROGRAM = {
  days:[
   {id:'A',name:'Pierna A',short:'Pierna A',goal:'Glúteo mayor (fuerte en hip thrust + estiramiento en RDL), cuádriceps controlado, isquios moderados, aductores y remate de abductora.',warm:'8 min: 5 min de bici o cinta + 2–3 series de aproximación del hip thrust (≈50 % × 8, 70 % × 5, 85 % × 2).',
    items:[slot('ht',3,6,10,1,2,165,[2,0,1,1]),slot('rdl',3,6,10,2,2,150,[3,1,1,0]),slot('bss',2,8,12,2,2,90,[3,1,1,0]),slot('lc',2,10,15,1,1,90,[3,1,1,0],{acc:true}),slot('add',2,10,15,1,1,75,[2,1,1,1],{acc:true}),slot('abd',1,15,25,0,0,0,[2,1,1,1],{fail:true})]},
-  {id:'U',name:'Tren superior',short:'Tren sup.',goal:'Espalda alta y deltoides posterior (sin ensanchar el dorsal), pectoral superior, brazos. Hombro sano.',warm:'5–6 min: rotaciones de hombro con banda + 2 series de aproximación del press.',
-   items:[slot('inc',3,6,10,1,2,150,[3,1,1,0]),slot('row',3,8,12,1,2,120,[2,1,1,1]),slot('rfly',3,12,20,0,1,75,[2,1,1,0]),slot('fp',2,12,20,1,1,60,[2,0,1,1],{acc:true}),slot('cfly',2,10,15,1,1,75,[2,1,1,0],{acc:true}),slot('bcurl',3,10,15,1,1,60,[2,1,1,0],{ss:'Brazos'}),slot('ohext',3,10,15,1,1,60,[2,1,1,0],{ss:'Brazos'})]},
+  {id:'U',name:'Tren superior',short:'Tren sup.',goal:'Espalda alta y deltoides posterior sin ensanchar el dorsal, pectoral superior, hombro lateral y brazos.',warm:'5–6 min: rotaciones de hombro con banda + 2 series ligeras de remo.',
+   items:[slot('crow',3,8,12,1,2,120,[2,1,1,1]),slot('inc',3,6,10,1,2,150,[3,1,1,0]),slot('fp',3,12,20,1,1,60,[2,0,1,1]),slot('dcurl',3,8,12,1,1,75,[3,0,1,1]),slot('lr',4,12,20,0,1,60,[2,0,1,0]),slot('pushd',3,10,15,1,1,60,[2,0,1,1],{ss:'Polea'}),slot('curl',3,10,15,1,1,60,[2,0,1,1],{ss:'Polea'})]},
   {id:'B',name:'Pierna B',short:'Pierna B',goal:'Hip thrust en más repeticiones, cuádriceps de mantenimiento (prensa), glúteo en estiramiento (RDL unilateral sobre banco), aductores, hiperextensión y remate de abductora.',warm:'8 min: bici + 2 series de aproximación del hip thrust.',
    items:[slot('ht',3,10,15,1,1,120,[2,0,1,2]),slot('lp',3,8,12,1,2,120,[3,0,1,0]),slot('slrdl',3,8,12,1,2,75,[3,1,1,0]),slot('add',2,10,15,1,1,75,[2,1,1,1],{acc:true}),slot('hyp',2,12,15,1,1,75,[2,1,1,1],{acc:true}),slot('abd',1,15,25,0,0,0,[2,1,1,1],{fail:true})]}
  ],
@@ -335,7 +365,7 @@ function migrate(s){
  for(const k of Object.keys(d)) if(s[k]===undefined) s[k]=d[k];
  for(const k of Object.keys(d.settings)) if(s.settings[k]===undefined) s.settings[k]=d.settings[k];
  for(const id of Object.keys(EX)) if(!s.exercises[id]) s.exercises[id]=clone(EX[id]);
- if((s.v||1)<3){ s.program=clone(PROGRAM); for(const id of ['slrdl','lp','add','abd']) s.exercises[id]=clone(EX[id]); }
+ if((s.v||1)<4){ s.program=clone(PROGRAM); for(const id of ['slrdl','lp','add','abd','inc','fp','pushd','curl','crow','dcurl','lr']) s.exercises[id]=clone(EX[id]); }
  s.v=APP_VERSION; return s;
 }
 let S;
@@ -475,7 +505,13 @@ const ICONS={
  hinge:'<circle cx="11" cy="13" r="4"/><path d="M14 16 L31 22 L33 32 L31 42 M15 17 L17 31 M9 31 H23 M2 42 H62"/><circle cx="31" cy="21" r="4.5" fill="var(--ac)" stroke="none" opacity=".55"/>',
  slhinge:'<path d="M4 4 V42" opacity=".5"/><circle cx="6" cy="38" r="2"/><path d="M8 37 L21 31" stroke-dasharray="2 2.5"/><rect x="26" y="36" width="28" height="6" rx="1.5" fill="currentColor" opacity=".25" stroke="none"/><circle cx="17" cy="16" r="4"/><path d="M21 18 L40 20 L37 28 L35 36 M40 20 L46 28 L49 36 M24 19 L22 31"/><path d="M2 42 H62"/><circle cx="40" cy="20" r="4.5" fill="var(--ac)" stroke="none" opacity=".55"/>',
  addu:'<circle cx="32" cy="7" r="4"/><path d="M32 11 V27 M32 27 L18 33 L18 43 M32 27 L46 33 L46 43 M22 16 L32 15 L42 16"/><path d="M6 33 H13 M10 30 L13 33 L10 36 M58 33 H51 M54 30 L51 33 L54 36" stroke="var(--ac)"/><path d="M24 30 L26 38 M40 30 L38 38" stroke="var(--ac)" opacity=".55" stroke-width="4"/>',
- legpress:'<path d="M6 42 L16 22" opacity=".3" stroke-width="5"/><circle cx="17" cy="16" r="4"/><path d="M18 21 L24 36 L36 22 L46 30 M20 25 L30 30"/><path d="M50 25 L42 35" stroke-width="3.5"/><path d="M48 30 L60 16" opacity=".35"/><path d="M2 42 H62"/><circle cx="35" cy="23" r="4" fill="var(--ac)" stroke="none" opacity=".55"/>',
+ smithinc:'<path d="M44 2 V44" opacity=".4"/><path d="M8 42 L26 14" opacity=".3" stroke-width="6"/><circle cx="29" cy="12" r="4"/><path d="M26 17 L17 34 L28 34 L28 44 M23 22 L44 8"/><circle cx="44" cy="8" r="3.5" fill="currentColor"/><path d="M2 44 H62"/><path d="M21 22 Q25 25 24 28" stroke="var(--ac)"/>',
+ crow:'<path d="M60 4 V44" opacity=".4"/><circle cx="58" cy="22" r="2"/><path d="M26 22 L56 22" stroke-dasharray="2 2.5"/><rect x="6" y="34" width="22" height="5" rx="1.5" fill="currentColor" opacity=".25" stroke="none"/><circle cx="17" cy="9" r="4"/><path d="M17 13 L18 32 L32 29 L42 32 M17 17 L8 22 L26 22"/><path d="M44 24 V40" stroke-width="3"/><path d="M2 44 H62"/><circle cx="15" cy="20" r="4" fill="var(--ac)" stroke="none" opacity=".55"/>',
+ dcurl:'<circle cx="30" cy="7" r="4"/><path d="M30 11 V30 L26 43 M30 30 L34 43 M30 15 L31 26 L39 17"/><path d="M36 14 L42 20" stroke-width="4"/><path d="M27 18 Q26 22 28 25" stroke="var(--ac)"/><path d="M2 44 H62" opacity=".3"/>',
+ lraise:'<circle cx="32" cy="7" r="4"/><path d="M32 11 V30 L28 43 M32 30 L36 43 M32 15 L14 18 M32 15 L50 18"/><path d="M11 14 V22 M53 14 V22" stroke-width="4"/><circle cx="27" cy="15" r="3.5" fill="var(--ac)" stroke="none" opacity=".55"/><circle cx="37" cy="15" r="3.5" fill="var(--ac)" stroke="none" opacity=".55"/><path d="M2 44 H62" opacity=".3"/>',
+ pushd:'<path d="M58 2 V44" opacity=".4"/><circle cx="56" cy="5" r="2"/><path d="M54 6 L36 34" stroke-dasharray="2 2.5"/><circle cx="26" cy="8" r="4"/><path d="M26 12 L27 30 L23 43 M27 30 L31 43 M26 16 L28 26 L35 35"/><path d="M29 18 Q31 22 29 25" stroke="var(--ac)"/><path d="M2 44 H62"/>',
+ ccurl:'<path d="M58 2 V44" opacity=".4"/><circle cx="56" cy="41" r="2"/><path d="M54 40 L38 18" stroke-dasharray="2 2.5"/><circle cx="26" cy="7" r="4"/><path d="M26 11 L27 30 L23 43 M27 30 L31 43 M26 15 L28 26 L38 18"/><path d="M38 14 V22" stroke-width="4"/><path d="M24 18 Q23 22 25 25" stroke="var(--ac)"/><path d="M2 44 H62"/>',
+ legpress:'<path d="M6 40 L16 20" opacity=".3" stroke-width="6"/><circle cx="18" cy="14" r="4"/><path d="M17 19 L22 36 L30 22 L42 28"/><path d="M39 35 L46 21" stroke-width="4"/><path d="M46 28 L60 14" opacity=".35"/><path d="M2 44 H62"/><circle cx="26" cy="29" r="4" fill="var(--ac)" stroke="none" opacity=".55"/>',
  split:'<circle cx="37" cy="6" r="4"/><path d="M35 10 L29 24 L39 32 L39 42 M29 24 L23 35 L13 30 M33 13 L41 20"/><rect x="4" y="30" width="13" height="5" rx="1" fill="currentColor" opacity=".25" stroke="none"/><path d="M2 42 H62"/><circle cx="29" cy="24" r="4.5" fill="var(--ac)" stroke="none" opacity=".55"/>',
  abd:'<circle cx="32" cy="7" r="4"/><path d="M32 11 V27 M32 27 L18 33 L18 43 M32 27 L46 33 L46 43 M22 16 L32 15 L42 16"/><path d="M12 33 H6 M9 30 L6 33 L9 36 M52 33 H58 M55 30 L58 33 L55 36" stroke="var(--ac)"/><circle cx="24" cy="27" r="4" fill="var(--ac)" stroke="none" opacity=".55"/><circle cx="40" cy="27" r="4" fill="var(--ac)" stroke="none" opacity=".55"/>',
  legcurl:'<rect x="10" y="27" width="30" height="5" rx="2" fill="currentColor" opacity=".25" stroke="none"/><circle cx="17" cy="6" r="4"/><path d="M18 10 L21 26 L41 26 L35 39"/><circle cx="36" cy="37" r="3"/><path d="M28 22 Q34 20 40 22" stroke="var(--ac)"/>',
@@ -751,7 +787,7 @@ function renderProg(){
  // series semanales
  const ws=weeklySets(wk), pl=plannedSets();
  h+='<div class="card"><b>Series esta semana</b> <small>(la raya = lo planificado)</small>';
- for(const m of ['gm','gmed','add','quad','ham','upback','rear','chest','bic','tri','lat']){const v=ws[m],p=pl[m];const mx=Math.max(p,v,1)*1.15;h+='<div class="hbar"><span>'+MUSC[m]+'</span><div class="bar"><i style="width:'+Math.min(100,v/mx*100)+'%"></i><s style="left:'+(p/mx*100)+'%"></s></div><small>'+fmt1(v)+'/'+fmt1(p)+'</small></div>'}
+ for(const m of ['gm','gmed','add','quad','ham','upback','rear','side','chest','bic','tri','lat']){const v=ws[m],p=pl[m];const mx=Math.max(p,v,1)*1.15;h+='<div class="hbar"><span>'+MUSC[m]+'</span><div class="bar"><i style="width:'+Math.min(100,v/mx*100)+'%"></i><s style="left:'+(p/mx*100)+'%"></s></div><small>'+fmt1(v)+'/'+fmt1(p)+'</small></div>'}
  h+='<p class="mu" style="font-size:12px">Series "efectivas" ponderadas: un RDL cuenta 1 para glúteo y 1 para isquios; el hip thrust, 0,25 para isquios, etc.</p></div>';
  // por ejercicio
  const exIds=[...new Set(done.flatMap(s=>Object.keys(s.ex)))].filter(id=>S.exercises[id]);
