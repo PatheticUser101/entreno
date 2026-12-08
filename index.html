@@ -721,7 +721,7 @@ function checkSet(row){
   let rest=it?it.rest:90;
   if(it&&it.ss){const pair=day.items.filter(t=>t.ss===it.ss);const pos=pair.findIndex(t=>t.ex===exId);if(pos<pair.length-1){rest=15}}
   if(ex.uni&&!allDone) rest=Math.max(rest,60);
-  if(!s.past&&rest>0) startTimer(rest,allDone?'Descanso · siguiente ejercicio':'Descanso');
+  // temporizador desactivado (petición del usuario)
   if(allDone){const idx=day.items.findIndex(t=>t.ex===exId);let nxt=day.items[idx+1];if(it&&it.ss){const nxs=day.items.find(t=>t.ss===it.ss&&s.ex[t.ex].sets.some(z=>!z.done));if(nxs)nxt=nxs}if(nxt){open.delete(exId);open.add(nxt.ex)}}
   else if(it&&it.ss){const pair=day.items.filter(t=>t.ss===it.ss);pair.forEach(t=>open.add(t.ex))}
  } else e.fb=e.sets.some(z=>z.done)?e.fb:null;
