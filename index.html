@@ -7,16 +7,16 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Rosita">
-<meta name="theme-color" content="#0e0f13">
+<meta name="theme-color" content="#000000">
 <title>Rosita</title>
 <style>
-:root{--bg:#0e0f13;--card:#17191f;--card2:#1f222a;--line:#2b2f39;--tx:#eef0f4;--mu:#9aa1ad;--ac:#ff7a93;--acs:rgba(255,122,147,.16);--ok:#4cd6a0;--oks:rgba(76,214,160,.15);--warn:#ffb547;--warns:rgba(255,181,71,.15);--bad:#ff6b6b;--r:16px}
-@media (prefers-color-scheme: light){:root{--bg:#f4f4f6;--card:#fff;--card2:#f1f2f5;--line:#e2e4ea;--tx:#15171c;--mu:#666d79;--ac:#e0456a;--acs:rgba(224,69,106,.12);--ok:#13a06d;--oks:rgba(19,160,109,.12);--warn:#c77a00;--warns:rgba(199,122,0,.12)}}
+:root{--bg:#000;--card:#0e0e0e;--card2:#191919;--line:#2a2a2a;--tx:#fff;--mu:#8c8c8c;--ac:#fff;--acs:rgba(255,255,255,.09);--ok:#fff;--oks:rgba(255,255,255,.1);--warn:#e6e6e6;--warns:rgba(255,255,255,.06);--bad:#fff;--on:#000;--r:16px}
+@media (prefers-color-scheme: light){:root{--bg:#fff;--card:#fff;--card2:#f2f2f2;--line:#e2e2e2;--tx:#000;--mu:#6e6e6e;--ac:#000;--acs:rgba(0,0,0,.06);--ok:#000;--oks:rgba(0,0,0,.06);--warn:#222;--warns:rgba(0,0,0,.045);--bad:#000;--on:#fff}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif}
 body{padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom))}
 main{max-width:720px;margin:0 auto;padding:12px 14px 24px}
-h1{font-size:22px;margin:4px 0 2px;letter-spacing:-.3px}
+h1{font-size:26px;font-weight:800;margin:4px 0 2px;letter-spacing:-.6px}
 h2{font-size:17px;margin:0 0 8px}
 h3{font-size:15px;margin:12px 0 6px}
 p{margin:6px 0}
@@ -32,7 +32,7 @@ small,.mu{color:var(--mu)}
 .chip.warn{background:var(--warns);color:var(--warn);border-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
 .btn{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:600}
-.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:var(--on);letter-spacing:.2px}
 .btn.ghost{background:none}
 .btn.sm{padding:6px 10px;font-size:13px;border-radius:10px}
 .btn.full{width:100%}
@@ -43,11 +43,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .week div{flex:1;text-align:center;padding:6px 0;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:12px;color:var(--mu)}
 .week div b{display:block;font-size:13px;color:var(--tx)}
 .week .tr{border-color:var(--ac)}
-.week .td{background:var(--acs)}
+.week .td{background:var(--tx);color:var(--bg)}
+.week .td b{color:var(--bg)}
+.week .miss{border-style:dashed;cursor:pointer}
+.week .miss::after{content:"apuntar";display:block;font-size:9px;text-transform:uppercase;letter-spacing:.06em;margin-top:1px}
 .week .dn b::after{content:" ✓";color:var(--ok)}
 .seg{display:flex;gap:6px}
 .seg button{flex:1;min-width:0;padding:9px 0;border-radius:10px;border:1px solid var(--line);background:var(--card2);font-weight:600}
-.seg button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.seg button.on{background:var(--ac);border-color:var(--ac);color:var(--on)}
 .ex{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin:10px 0;overflow:hidden}
 .ex.alldone{border-color:var(--ok)}
 .exh{display:flex;gap:12px;align-items:center;padding:12px 14px;cursor:pointer}
@@ -58,6 +61,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .exb{padding:0 14px 14px}
 .rec{background:var(--card2);border-radius:12px;padding:10px 12px;margin:6px 0 10px;font-size:14px}
 .rec b{color:var(--ac)}
+.lbl{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);margin-bottom:4px}
+.prev{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.prev span{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:13px;font-variant-numeric:tabular-nums}
+.goal{font-size:17px;font-weight:700;margin:0 0 6px;font-variant-numeric:tabular-nums}
+.prevhint{font-size:11px;color:var(--mu);padding-left:28px;margin-top:-3px}
+input[type=date].inp{text-align:center}
 .sets{display:grid;gap:6px}
 .set{display:grid;grid-template-columns:22px 1fr 1fr 1fr 48px;gap:6px;align-items:center}
 .set .n{color:var(--mu);font-size:13px;text-align:center}
@@ -65,7 +74,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .inp{text-align:left}
 textarea.inp{min-height:64px;resize:vertical}
 .set .chk{height:42px;border-radius:12px;border:2px solid var(--line);background:none;font-size:20px;color:transparent}
-.set.done .chk{background:var(--ok);border-color:var(--ok);color:#fff}
+.set.done .chk{background:var(--ok);border-color:var(--ok);color:var(--on)}
 .set.done input,.set.done select{opacity:.75}
 .set.opt{opacity:.45}
 .sethead{display:grid;grid-template-columns:22px 1fr 1fr 1fr 48px;gap:6px;font-size:11px;color:var(--mu);text-align:center}
@@ -74,7 +83,7 @@ textarea.inp{min-height:64px;resize:vertical}
 .fb.low{background:var(--warns);color:var(--warn)}
 .fb.norm{background:var(--card2);color:var(--mu)}
 .banner{border-radius:14px;padding:12px 14px;margin:10px 0;font-size:14px}
-.banner.warn{background:var(--warns);color:var(--warn)}
+.banner.warn{background:var(--warns);color:var(--warn);border:1px solid var(--line)}
 .banner.ok{background:var(--oks);color:var(--ok)}
 .banner.ac{background:var(--acs);color:var(--ac)}
 details{border-top:1px solid var(--line);padding:8px 0}
@@ -96,7 +105,7 @@ nav button.on{color:var(--ac)}
 body.timing main{padding-bottom:110px}
 #timer b{font-size:22px;font-variant-numeric:tabular-nums;min-width:62px}
 #timer button{background:none;border:1px solid currentColor;border-radius:10px;padding:6px 10px;color:inherit;font-weight:600}
-#timer.end{background:var(--ok);color:#fff}
+#timer.end{background:var(--bg);color:var(--tx);outline:2px solid var(--tx)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -135,7 +144,7 @@ th{color:var(--mu);font-weight:600}
 <script>
 "use strict";
 /* ================== CONTENIDO DEL PROGRAMA ================== */
-const APP_VERSION = 1;
+const APP_VERSION = 2;
 const MUSC = {gm:'Glúteo mayor',gmed:'Glúteo medio/menor',quad:'Cuádriceps',ham:'Isquios',upback:'Espalda alta',rear:'Deltoide posterior',er:'Rotadores externos',lat:'Dorsal',chest:'Pectoral',bic:'Bíceps',tri:'Tríceps',lumbar:'Lumbar'};
 
 const EX = {
@@ -184,15 +193,15 @@ const EX = {
   err:['Levantar la cadera del asiento.','Soltar el peso en la vuelta.'],
   short:'Adelanta el respaldo al máximo; si aún sobra espacio, pon un cojín detrás de la espalda. La almohadilla del tobillo va justo encima del talón y la del muslo, firme.',
   alt:'Curl femoral tumbado; curl en polea de pie.'},
- slrdl:{name:'Peso muerto rumano unilateral en polea con apoyo',icon:'slhinge',inc:2.5,uni:true,
-  p:'Glúteo mayor (pierna de apoyo), isquios',s:'Glúteo medio, aductores',
+ slrdl:{name:'Peso muerto rumano unilateral en polea sobre step',icon:'slhinge',inc:2.5,uni:true,
+  p:'Glúteo mayor (pierna de delante), isquios',s:'Glúteo medio, aductores',
   vol:{gm:1,ham:.75,gmed:.25},
-  why:'Referencia 3 de tu foto (la importante). Mucha tensión con el glúteo alargado. El apoyo de la mano y el pie trasero quitan el equilibrio como factor limitante. Al ser unilateral ves y corriges asimetrías. Abre el viernes porque es el que más pierde si se hace con fatiga.',
-  cues:['Polea en la posición más baja; la mano libre agarra el rack.','Pie trasero apoyado (en el banco o con la punta en el suelo) con muy poco peso: casi todo va en la pierna de delante.','Rodilla delantera algo flexionada y fija; cadera hacia atrás; caderas paralelas al suelo, sin abrirlas.','Baja hasta el estiramiento fuerte del glúteo, 1 s, y sube empujando la cadera hacia delante.'],
-  rom:'Hasta el máximo estiramiento de glúteo e isquios con la pelvis cuadrada (tronco casi paralelo al suelo si llegas).',
-  err:['Abrir o rotar la cadera al bajar.','Doblar la rodilla y convertirlo en zancada.','Tirar con el brazo o la espalda.','Cargar demasiado peso en la pierna de atrás.'],
-  short:'Polea al mínimo. Si el banco queda alto para el pie trasero, usa un step o deja la punta en el suelo (B-stance). Tobillera o asa según te resulte cómodo; straps si limita el agarre.',
-  alt:'RDL unilateral con mancuerna y apoyo; RDL B-stance en Smith.'},
+  why:'Referencia 3 de tu foto (la importante). Mucha tensión con el glúteo alargado. Al subirte a un step ganas recorrido abajo, que es justo donde más trabaja el glúteo. El pie de atrás de puntillas y la mano libre en la máquina quitan el equilibrio como factor limitante. Abre el viernes porque es el que más pierde si se hace con fatiga.',
+  cues:['Polea en la posición más baja, con asa. Pon un step (10–20 cm) delante de la polea y súbete mirando hacia ella.','Pierna que trabaja delante, pie plano en el step. La otra un poco atrás, solo de puntillas: casi todo el peso va en la de delante.','Agarra el asa con la mano contraria a la pierna que trabaja; la otra mano, si hace falta, en la máquina para no perder el equilibrio.','Rodilla algo flexionada y fija; lleva la cadera hacia atrás con la espalda neutra y el asa bajando pegada a la pierna, sin abrir la cadera.','Baja hasta el estiramiento fuerte del glúteo (el step te deja bajar más), 1 s, y sube empujando la cadera hacia delante apretando el glúteo.'],
+  rom:'Hasta el máximo estiramiento de glúteo e isquios con la pelvis cuadrada; gracias al step, el asa puede bajar por debajo del nivel del pie.',
+  err:['Abrir o rotar la cadera al bajar.','Doblar mucho la rodilla y convertirlo en sentadilla.','Tirar con el brazo o la espalda: el brazo solo cuelga.','Cargar peso en la pierna de atrás.'],
+  short:'Step de aeróbic de 10–20 cm (o 2–3 discos grandes apilados). Polea al mínimo. Straps si limita el agarre.',
+  alt:'RDL unilateral con mancuerna sobre step; RDL B-stance en Smith.'},
  hyp:{name:'Hiperextensión 45° (sesgo glúteo)',icon:'hyper',inc:2.5,uni:false,
   p:'Glúteo mayor',s:'Isquios, erectores (isométrico)',
   vol:{gm:1,ham:.5,lumbar:.25},
@@ -265,6 +274,15 @@ const EX = {
   err:['Abrir los codos.','Arquear la lumbar.'],
   short:'Polea a la altura de la cabeza o algo más baja. Si te tira hacia atrás, adelanta un pie o hazlo sentada en un banco.',
   alt:'Extensión unilateral en polea; extensión con mancuerna sentada.'},
+ lp:{name:'Prensa de piernas (pies a media altura)',icon:'legpress',inc:5,uni:false,
+  p:'Cuádriceps, glúteo mayor',s:'Aductores',
+  vol:{quad:1,gm:.5,add:.5},
+  why:'Para que el cuádriceps no se pierda. Para mantener un músculo basta con una parte del volumen que hace falta para hacerlo crecer (Bickel et al. 2011: ~1/3 del volumen mantuvo el tamaño en jóvenes). Con la búlgara del martes y esta prensa el viernes, el cuádriceps queda bien cubierto sin crecer de más.',
+  cues:['Pies a anchura de cadera en el centro de la plataforma (ni muy arriba ni muy abajo).','Espalda y cadera pegadas al respaldo todo el recorrido.','Baja controlando (3 s) hasta que las rodillas lleguen cerca del pecho sin que la pelvis se despegue.','Empuja con todo el pie; arriba no bloquees las rodillas del todo.'],
+  rom:'Profundo, hasta justo antes de que la pelvis se levante del asiento.',
+  err:['Despegar la pelvis abajo (redondea la lumbar).','Rodillas hacia dentro.','Recorridos cortos con mucho peso.','Bloquear las rodillas arriba.'],
+  short:'Respaldo en una inclinación que te deje bajar profundo sin despegar la pelvis. Si el recorrido queda corto, acerca el asiento a la plataforma.',
+  alt:'Sentadilla hack; zancada inversa en Smith; sentadilla goblet con talones elevados.'},
  /* biblioteca extra (no programados) */
  pd:{name:'Jalón agarre neutro (opcional)',icon:'row',inc:2.5,uni:false,p:'Dorsal, redondo mayor',s:'Bíceps, romboides',vol:{lat:1,bic:.25},why:'Solo si se estanca la fuerza de tracción. No es prioritario para tu objetivo estético.',cues:['Pecho alto, tira de los codos hacia los costados.'],rom:'Completo.',err:['Tirar con impulso.'],short:'Ajusta la almohadilla de los muslos.',alt:'Jalón en máquina.'},
  pushd:{name:'Extensión de tríceps en polea (pushdown)',icon:'ohext',inc:1.25,uni:false,p:'Tríceps',s:'—',vol:{tri:1},why:'Alternativa si la extensión sobre la cabeza molesta en el hombro.',cues:['Codos pegados, extiende del todo.'],rom:'Completo.',err:['Mover los hombros.'],short:'—',alt:'—'},
@@ -279,13 +297,13 @@ const PROGRAM = {
  days:[
   {id:'A',name:'Pierna A',short:'Pierna A',goal:'Glúteo mayor (fuerte en hip thrust + estiramiento en RDL), glúteo medio, cuádriceps controlado, isquios moderados.',warm:'8 min: 5 min de bici o cinta + 2–3 series de aproximación del primer ejercicio (≈50 % × 8, 70 % × 5, 85 % × 2).',
    items:[slot('ht',3,6,10,1,2,165,[2,0,1,1]),slot('rdl',3,6,10,2,2,150,[3,1,1,0]),slot('bss',2,8,12,2,2,90,[3,1,1,0]),slot('abd',3,12,20,0,1,75,[2,1,1,1]),slot('lc',2,10,15,1,1,90,[3,1,1,0],{acc:true})]},
-  {id:'U',name:'Torso',short:'Torso',goal:'Espalda alta y deltoides posterior (sin ensanchar el dorsal), pectoral superior, brazos. Hombro sano.',warm:'5–6 min: rotaciones de hombro con banda + 2 series de aproximación del press.',
+  {id:'U',name:'Tren superior',short:'Tren sup.',goal:'Espalda alta y deltoides posterior (sin ensanchar el dorsal), pectoral superior, brazos. Hombro sano.',warm:'5–6 min: rotaciones de hombro con banda + 2 series de aproximación del press.',
    items:[slot('inc',3,6,10,1,2,150,[3,1,1,0]),slot('row',3,8,12,1,2,120,[2,1,1,1]),slot('rfly',3,12,20,0,1,75,[2,1,1,0]),slot('fp',2,12,20,1,1,60,[2,0,1,1],{acc:true}),slot('cfly',2,10,15,1,1,75,[2,1,1,0],{acc:true}),slot('bcurl',3,10,15,1,1,60,[2,1,1,0],{ss:'Brazos'}),slot('ohext',3,10,15,1,1,60,[2,1,1,0],{ss:'Brazos'})]},
-  {id:'B',name:'Pierna B',short:'Pierna B',goal:'Segunda sesión de glúteo con otros patrones: unilateral en estiramiento, hip thrust en más repeticiones, hiperextensión y abducción. Fatiga controlada.',warm:'8 min: bici + 2 series ligeras de RDL unilateral por lado.',
-   items:[slot('slrdl',3,8,12,1,2,75,[3,1,1,0]),slot('ht',3,10,15,1,1,120,[2,0,1,2]),slot('hyp',3,10,15,1,1,90,[2,1,1,1],{acc:true}),slot('abd',3,15,25,0,1,75,[2,1,1,1])]}
+  {id:'B',name:'Pierna B',short:'Pierna B',goal:'Glúteo en estiramiento (RDL unilateral sobre step), cuádriceps de mantenimiento (prensa), hip thrust en más repeticiones, hiperextensión y abducción.',warm:'8 min: bici + 2 series ligeras de RDL unilateral por lado + 1–2 series ligeras de prensa.',
+   items:[slot('slrdl',3,8,12,1,2,75,[3,1,1,0]),slot('lp',3,8,12,1,2,120,[3,0,1,0]),slot('ht',3,10,15,1,1,120,[2,0,1,2]),slot('hyp',2,12,15,1,1,75,[2,1,1,1],{acc:true}),slot('abd',3,15,25,0,1,75,[2,1,1,1])]}
  ],
  // Mar-Mié-Jue: B pasa a "ligera" (48 h tras A)
- light:{B:{ht:{sets:2},hyp:{sets:2},slrdl:{rirLo:2,rirHi:3}}}
+ light:{B:{ht:{sets:2},lp:{sets:2},hyp:{sets:2},slrdl:{rirLo:2,rirHi:3}}}
 };
 const SCHED = {TMV:{2:'A',3:'U',5:'B'},TMJ:{2:'A',3:'U',4:'B'}};
 const DAYN=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
@@ -305,6 +323,7 @@ function migrate(s){
  for(const k of Object.keys(d)) if(s[k]===undefined) s[k]=d[k];
  for(const k of Object.keys(d.settings)) if(s.settings[k]===undefined) s.settings[k]=d.settings[k];
  for(const id of Object.keys(EX)) if(!s.exercises[id]) s.exercises[id]=clone(EX[id]);
+ if((s.v||1)<2){ s.program=clone(PROGRAM); for(const id of ['slrdl','lp']) s.exercises[id]=clone(EX[id]); }
  s.v=APP_VERSION; return s;
 }
 let S;
@@ -411,6 +430,12 @@ function bestE1(exId,excludeId){
  for(const s of sessionsSorted()){ if(s.id===excludeId||!s.ex[exId])continue; const d=E.doneSets(s.ex[exId]); if(d.length) return Math.max(...d.map(x=>E.e1(x.w,x.r,x.rir))); }
  return null;
 }
+function lastFor(dayId,exId,excludeId,beforeDate){
+ let other=null;
+ for(const s of sessionsSorted()){ if(s.id===excludeId||!s.ex[exId]||s.ex[exId].deload)continue; if(beforeDate&&s.date>beforeDate)continue; const d=E.doneSets(s.ex[exId]); if(!d.length)continue;
+  if(s.dayId===dayId) return {date:s.date,sets:d,same:true}; if(!other) other={date:s.date,sets:d,same:false,dayId:s.dayId}; }
+ return other;
+}
 function recFor(day,item,dateStr,excludeId){
  const rx=rxFor(day,item,dateStr), ex=S.exercises[item.ex];
  const h=histFor(day.id,item.ex,excludeId);
@@ -435,7 +460,8 @@ function restOf(rx){return rx.rest}
 const ICONS={
  thrust:'<rect x="2" y="26" width="16" height="6" rx="2" fill="currentColor" opacity=".25"/><circle cx="10" cy="19" r="4"/><path d="M14 23 L33 21 L45 24 L45 40 M2 42 H62"/><path d="M33 36 V28 M30 31 L33 27 L36 31" stroke="var(--ac)"/><circle cx="33" cy="22" r="4.5" fill="var(--ac)" stroke="none" opacity=".55"/>',
  hinge:'<circle cx="11" cy="13" r="4"/><path d="M14 16 L31 22 L33 32 L31 42 M15 17 L17 31 M9 31 H23 M2 42 H62"/><circle cx="31" cy="21" r="4.5" fill="var(--ac)" stroke="none" opacity=".55"/>',
- slhinge:'<path d="M4 4 V42" opacity=".5"/><circle cx="16" cy="14" r="4"/><path d="M19 17 L35 22 L36 32 L35 42 M35 22 L49 27 L55 34 M19 17 L8 10 M20 18 L22 31 M22 31 L6 41" /><rect x="48" y="34" width="14" height="4" rx="1" fill="currentColor" opacity=".25" stroke="none"/><path d="M2 42 H62"/><circle cx="35" cy="21" r="4.5" fill="var(--ac)" stroke="none" opacity=".55"/>',
+ slhinge:'<path d="M4 4 V42" opacity=".5"/><circle cx="6" cy="38" r="2"/><path d="M8 37 L21 31" stroke-dasharray="2 2.5"/><rect x="26" y="36" width="28" height="6" rx="1.5" fill="currentColor" opacity=".25" stroke="none"/><circle cx="17" cy="16" r="4"/><path d="M21 18 L40 20 L37 28 L35 36 M40 20 L46 28 L49 36 M24 19 L22 31"/><path d="M2 42 H62"/><circle cx="40" cy="20" r="4.5" fill="var(--ac)" stroke="none" opacity=".55"/>',
+ legpress:'<path d="M6 42 L16 22" opacity=".3" stroke-width="5"/><circle cx="17" cy="16" r="4"/><path d="M18 21 L24 36 L36 22 L46 30 M20 25 L30 30"/><path d="M50 25 L42 35" stroke-width="3.5"/><path d="M48 30 L60 16" opacity=".35"/><path d="M2 42 H62"/><circle cx="35" cy="23" r="4" fill="var(--ac)" stroke="none" opacity=".55"/>',
  split:'<circle cx="37" cy="6" r="4"/><path d="M35 10 L29 24 L39 32 L39 42 M29 24 L23 35 L13 30 M33 13 L41 20"/><rect x="4" y="30" width="13" height="5" rx="1" fill="currentColor" opacity=".25" stroke="none"/><path d="M2 42 H62"/><circle cx="29" cy="24" r="4.5" fill="var(--ac)" stroke="none" opacity=".55"/>',
  abd:'<circle cx="32" cy="7" r="4"/><path d="M32 11 V27 M32 27 L18 33 L18 43 M32 27 L46 33 L46 43 M22 16 L32 15 L42 16"/><path d="M12 33 H6 M9 30 L6 33 L9 36 M52 33 H58 M55 30 L58 33 L55 36" stroke="var(--ac)"/><circle cx="24" cy="27" r="4" fill="var(--ac)" stroke="none" opacity=".55"/><circle cx="40" cy="27" r="4" fill="var(--ac)" stroke="none" opacity=".55"/>',
  legcurl:'<rect x="10" y="27" width="30" height="5" rx="2" fill="currentColor" opacity=".25" stroke="none"/><circle cx="17" cy="6" r="4"/><path d="M18 10 L21 26 L41 26 L35 39"/><circle cx="36" cy="37" r="3"/><path d="M28 22 Q34 20 40 22" stroke="var(--ac)"/>',
@@ -466,7 +492,8 @@ function weekStrip(){
  let h='<div class="week">';
  for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);const ds=ymd(d);const pd=SCHED[S.settings.sched][d.getDay()];
   const done=S.sessions.some(s=>s.date===ds&&s.done);
-  h+='<div class="'+(pd?'tr ':'')+(ds===today()?'td ':'')+(done?'dn':'')+'"><b>'+DAYN[d.getDay()]+'</b>'+(pd?dayById(pd).short.replace('Pierna ','P. '):'—')+'</div>'}
+  const miss=pd&&!done&&ds<today()&&!S.sessions.some(s=>s.date===ds);
+  h+='<div class="'+(pd?'tr ':'')+(ds===today()?'td ':'')+(done?'dn ':'')+(miss?'miss':'')+'"'+(miss?' data-act="startpast" data-day="'+pd+'" data-date="'+ds+'"':'')+'><b>'+DAYN[d.getDay()]+'</b>'+(pd?dayById(pd).short.replace('Pierna ','P. '):'—')+'</div>'}
  return h+'</div>';
 }
 function renderHoy(){
@@ -488,7 +515,8 @@ function renderHoy(){
   const nx=nextSession(td);
   h+='<div class="card"><small>HOY</small><h2 style="margin:2px 0">Descanso</h2><p class="mu">Recuperar también es entrenar. '+(nx?'Próximo: <b>'+nx+'</b>.':'')+'</p></div>';
  }
- h+='<div class="card"><small>¿Hoy entrenas otro día?</small><div class="seg" style="margin-top:8px">'+S.program.days.map(d=>'<button data-act="start" data-day="'+d.id+'">'+esc(d.short)+'</button>').join('')+'</div><p class="mu" style="font-size:12px;margin-top:8px">Si un día no puedes, haz la sesión otro día; la app sigue la secuencia A → Torso → B.</p></div>';
+ h+='<div class="card"><small>¿Hoy entrenas otro día?</small><div class="seg" style="margin-top:8px">'+S.program.days.map(d=>'<button data-act="start" data-day="'+d.id+'">'+esc(d.short)+'</button>').join('')+'</div><p class="mu" style="font-size:12px;margin-top:8px">Si un día no puedes, haz la sesión otro día; la app sigue la secuencia A → Tren superior → B.</p></div>';
+ h+='<div class="card"><small>¿SE TE OLVIDÓ APUNTAR UN DÍA?</small><p class="mu" style="font-size:13px;margin:4px 0 8px">Elige la fecha y la sesión que hiciste, y apunta los pesos y las reps.</p><input type="date" class="inp" id="pastDate" max="'+addDays(td,-1)+'" value="'+addDays(td,-1)+'"><div class="seg" style="margin-top:8px">'+S.program.days.map(d=>'<button data-act="startpast" data-day="'+d.id+'">'+esc(d.short)+'</button>').join('')+'</div></div>';
  const last=sessionsSorted().find(s=>s.done);
  if(last) h+='<div class="card"><small>ÚLTIMA SESIÓN</small><div class="row" style="margin-top:4px"><b class="sp">'+esc(dayById(last.dayId)?dayById(last.dayId).name:last.dayId)+'</b><span class="mu">'+fmtD(last.date)+'</span></div>'+(last.status?'<p class="mu">Día '+({up:'bueno',norm:'normal',low:'bajo'}[last.status])+(last.perf?' · rendimiento '+last.perf+'/5':'')+'</p>':'')+'</div>';
  V.innerHTML=h;
@@ -506,10 +534,10 @@ function deloadSignal(){
  for(const day of S.program.days) for(const it of day.items){const h=histFor(day.id,it.ex);const rx=rxFor(day,it);if(h.length>=2&&E.struggle(h[0],rx,h[1])&&E.struggle(h[1],rx,h[2]))stuck++}
  return stuck>=3?'Llevas varias sesiones por debajo y '+stuck+' ejercicios estancados: probablemente toca descargar.':null;
 }
-function startSession(dayId){
- const td=today(), day=dayById(dayId);
- if(!S.settings.blockStart) S.settings.blockStart=td;
- const s={id:uid(),date:td,t0:new Date().toTimeString().slice(0,5),dayId,checkin:{sleep:'',energy:0,fatigue:0,feel:0},ex:{},done:false,status:null,perf:0,note:'',u:Date.now()};
+function startSession(dayId,dateStr){
+ const td=dateStr||today(), day=dayById(dayId), past=td<today();
+ if(!S.settings.blockStart||td<S.settings.blockStart) S.settings.blockStart=td;
+ const s={id:uid(),date:td,past,t0:new Date().toTimeString().slice(0,5),dayId,checkin:{sleep:'',energy:0,fatigue:0,feel:0},ex:{},done:false,status:null,perf:0,note:'',u:Date.now()};
  for(const it of day.items){
   const {rx,rec}=recFor(day,it,td,s.id);
   s.ex[it.ex]={rx:{sets:rx.sets,repMin:rx.repMin,repMax:rx.repMax,rirLo:rx.rirLo,rirHi:rx.rirHi},deload:!!rx.deload,rec:{w:rec.w,reps:rec.reps,action:rec.action},fb:null,note:'',
@@ -530,10 +558,12 @@ function renderSession(s){
  const pr=sessionProgress(s), ci=s.checkin;
  const ciDone=ci.energy&&ci.fatigue&&ci.feel&&num(ci.sleep)!=null;
  let h='<div class="row"><div class="sp"><small>'+fmtD(s.date)+' · '+(S.settings.blockStart?'Semana '+blockWeek(s.date)+' · '+phase(s.date):'')+'</small><h1>'+esc(day.name)+'</h1></div><span class="chip">≈ '+(day.items?estDuration(day):'')+' min</span></div>';
- if(s.date!==today()) h+='<div class="banner warn">Sesión del '+fmtD(s.date)+' sin terminar. <button class="btn sm" data-act="finish-open">Terminar</button> <button class="btn sm ghost" data-act="discard">Descartar</button></div>';
+ if(s.past) h+='<div class="banner ac"><b>Apuntando el entreno del '+fmtD(s.date)+'.</b> Pon el peso y las reps que hiciste y marca ✓ cada serie. Cuando acabes, pulsa <b>Terminar</b>. <button class="btn sm ghost" data-act="discard">Cancelar</button></div>';
+ else if(s.date!==today()) h+='<div class="banner warn">Sesión del '+fmtD(s.date)+' sin terminar. <button class="btn sm" data-act="finish-open">Terminar</button> <button class="btn sm ghost" data-act="discard">Descartar</button></div>';
  h+='<p class="mu" style="margin-top:0">'+esc(day.goal)+'</p>';
  h+='<div class="row"><div class="sp bar"><i style="width:'+(pr.tot?pr.dn/pr.tot*100:0)+'%"></i></div><small>'+pr.dn+'/'+pr.tot+' series</small></div>';
  // check-in
+ if(!s.past){
  h+='<div class="card"><div class="row" data-act="ci-toggle" style="cursor:pointer"><b class="sp">Cómo llegas hoy</b>'+(ciDone?'<span class="chip '+(E.lowCheckin(ci)?'warn':'ok')+'">'+(E.lowCheckin(ci)?'Cansada':'Lista')+' · '+(ci.sleep||'?')+' h</span>':'<span class="chip ac">4 toques</span>')+'</div>';
  if(!ciDone||s._ciOpen){
   h+='<label class="f">Horas dormidas</label><div class="row"><button class="btn sm" data-act="sleep" data-v="-0.5">−</button><input class="inp" style="text-align:center;width:90px" inputmode="decimal" data-ci="sleep" value="'+esc(ci.sleep)+'" placeholder="horas"><button class="btn sm" data-act="sleep" data-v="0.5">+</button></div>';
@@ -541,7 +571,8 @@ function renderSession(s){
   h+='<p class="mu" style="font-size:12px">Esto solo da contexto: la app NO cambia el peso por el check-in. Lo que manda es cómo sale tu primera serie.</p>';
  }
  h+='</div>';
- if(day.warm) h+='<div class="card" style="padding:10px 14px"><small>CALENTAMIENTO</small><p style="margin:2px 0 0;font-size:14px">'+esc(day.warm)+'</p></div>';
+ }
+ if(day.warm&&!s.past) h+='<div class="card" style="padding:10px 14px"><small>CALENTAMIENTO</small><p style="margin:2px 0 0;font-size:14px">'+esc(day.warm)+'</p></div>';
  // banner día
  if(s.status==='low') h+='<div class="banner warn"><b>Día por debajo de lo previsto.</b> Baja un 5–10 % el peso del resto de series para mantener el RIR y el recorrido completo.'+(s.dropAcc?' Como además llegas cansada, la última serie de los accesorios queda <b>opcional</b>.':'')+'</div>';
  else if(s.status==='up') h+='<div class="banner ok"><b>Buen día.</b> Si la técnica es perfecta, busca +1 rep o el siguiente escalón de peso.</div>';
@@ -562,9 +593,11 @@ function exCard(s,day,it,idx){
   h+='<div class="rec">'+recLine(s,day,it)+'</div>';
   h+='<div class="kv" style="margin-bottom:8px"><span>Músculos</span><span><b>'+esc(ex.p)+'</b>'+(ex.s&&ex.s!=='—'?' · '+esc(ex.s):'')+'</span><span>Tempo</span><span>'+esc(tempoTxt(it.tempo))+'</span></div>';
   h+='<div class="sethead"><span>#</span><span>kg</span><span>reps</span><span>RIR</span><span></span></div><div class="sets">';
+  const lastS=lastFor(day.id,it.ex,s.id,s.date);
   e.sets.forEach((x,i)=>{
    const opt=s.dropAcc&&it.acc&&i===e.sets.length-1;
    h+='<div class="set '+(x.done?'done ':'')+(opt?'opt':'')+'" data-ex="'+it.ex+'" data-i="'+i+'"><span class="n">'+(i+1)+'</span><input inputmode="decimal" data-f="w" value="'+esc(x.w)+'" placeholder="kg"><input inputmode="numeric" data-f="r" value="'+esc(x.r)+'"><select data-f="rir">'+[0,1,2,3,4,5].map(n=>'<option value="'+n+'"'+(Number(x.rir)===n?' selected':'')+'>'+(n===5?'5+':n)+'</option>').join('')+'</select><button class="chk" data-act="chk" aria-label="Serie hecha">✓</button></div>';
+   if(lastS&&lastS.sets[i]) h+='<div class="prevhint">la última vez: '+lastS.sets[i].w+' kg × '+lastS.sets[i].r+'</div>';
   });
   h+='</div><div class="row" style="margin-top:8px"><button class="btn sm" data-act="addset" data-ex="'+it.ex+'">+ serie</button><button class="btn sm ghost" data-act="delset" data-ex="'+it.ex+'">− serie</button><span class="sp"></span><button class="btn sm ghost" data-act="tech" data-ex="'+it.ex+'">'+(techOpen.has(it.ex)?'Ocultar técnica':'Técnica')+'</button></div>';
   if(e.fb) h+='<div class="fb '+e.fb+'">'+({up:'Por encima de lo previsto: si la técnica es perfecta, intenta +1 rep en la siguiente serie.',norm:'En lo previsto. Sigue así.',low:'Por debajo de lo previsto: baja un 5–10 % para mantener el RIR y el recorrido completo (ya te lo he puesto en las siguientes series).'}[e.fb])+'</div>';
@@ -577,9 +610,13 @@ function exCard(s,day,it,idx){
 function recLine(s,day,it){
  const e=s.ex[it.ex], ex=S.exercises[it.ex];
  const {rec}=recFor(day,it,s.date,s.id);
- const last=histFor(day.id,it.ex,s.id)[0];
+ const last=lastFor(day.id,it.ex,s.id,s.date);
  let h='';
- if(last) h+='<small>Última vez: '+last.map(x=>x.w+'×'+x.r+(x.rir!=null?' @'+x.rir:'')).join(' · ')+'</small><br>';
+ if(last){
+  const dn=dayById(last.dayId);
+  h+='<span class="lbl">La última vez · '+fmtD(last.date)+(last.same?'':' ('+esc(dn?dn.name:'otro día')+')')+'</span><div class="prev">'+last.sets.map(x=>'<span>'+x.w+' kg × '+x.r+(x.rir!=null?' · RIR '+x.rir:'')+'</span>').join('')+'</div>';
+ }
+ if(rec.w!=null){const rr=rec.reps.slice(0,e.rx.sets);const same=rr.every(r=>r===rr[0]);h+='<span class="lbl">Objetivo hoy</span><div class="goal">'+rec.w+' kg × '+(same?rr[0]+' reps'+(e.rx.sets>1?' ('+e.rx.sets+' series)':''):rr.join(' · ')+' reps')+(ex.uni?' por lado':'')+'</div>'}
  h+=({up:'<b>↑ Subir peso.</b> ',reps:'<b>→ Mismo peso, +1 rep.</b> ',hold:'<b>= Mantener.</b> ',down:'<b>↓ Bajar temporalmente.</b> ',calib:'<b>Calibración.</b> ',est:'<b>Estimado.</b> ',deload:'<b>Descarga.</b> '}[rec.action]||'')+esc(rec.msg);
  return h;
 }
@@ -632,7 +669,7 @@ function checkSet(row){
   let rest=it?it.rest:90;
   if(it&&it.ss){const pair=day.items.filter(t=>t.ss===it.ss);const pos=pair.findIndex(t=>t.ex===exId);if(pos<pair.length-1){rest=15}}
   if(ex.uni&&!allDone) rest=Math.max(rest,60);
-  startTimer(rest,allDone?'Descanso · siguiente ejercicio':'Descanso');
+  if(!s.past) startTimer(rest,allDone?'Descanso · siguiente ejercicio':'Descanso');
   if(allDone){const idx=day.items.findIndex(t=>t.ex===exId);let nxt=day.items[idx+1];if(it&&it.ss){const nxs=day.items.find(t=>t.ss===it.ss&&s.ex[t.ex].sets.some(z=>!z.done));if(nxs)nxt=nxs}if(nxt){open.delete(exId);open.add(nxt.ex)}}
   else if(it&&it.ss){const pair=day.items.filter(t=>t.ss===it.ss);pair.forEach(t=>open.add(t.ex))}
  } else e.fb=e.sets.some(z=>z.done)?e.fb:null;
@@ -709,7 +746,7 @@ function renderProg(){
  const rows=done.slice().reverse().filter(s=>s.ex[progEx]).map(s=>({s,d:E.doneSets(s.ex[progEx])})).filter(x=>x.d.length);
  const pts=rows.map(x=>({y:Math.max(...x.d.map(z=>E.e1(z.w,z.r,z.rir))),l:fmtD(x.s.date).slice(4)}));
  h+=chartSVG(pts,'Fuerza estimada (e1RM con RIR, kg). Si sube, progresas aunque el peso no cambie.');
- h+='<table style="margin-top:8px"><tr><th>Fecha</th><th>Día</th><th>Series (kg×reps @RIR)</th></tr>'+rows.slice().reverse().slice(0,8).map(x=>'<tr><td>'+fmtD(x.s.date)+'</td><td>'+esc(x.s.dayId==='U'?'Torso':x.s.dayId)+'</td><td>'+x.d.map(z=>z.w+'×'+z.r+(z.rir!=null?' @'+z.rir:'')).join(', ')+'</td></tr>').join('')+'</table></div>';
+ h+='<table style="margin-top:8px"><tr><th>Fecha</th><th>Día</th><th>Series (kg×reps @RIR)</th></tr>'+rows.slice().reverse().slice(0,8).map(x=>'<tr><td>'+fmtD(x.s.date)+'</td><td>'+esc(x.s.dayId==='U'?'Tren superior':x.s.dayId)+'</td><td>'+x.d.map(z=>z.w+'×'+z.r+(z.rir!=null?' @'+z.rir:'')).join(', ')+'</td></tr>').join('')+'</table></div>';
  // comparar sesiones
  const same=done.filter(s=>s.dayId===cmpDay);
  if(!cmpA||!same.find(s=>s.id===cmpA)) cmpA=same[1]?same[1].id:(same[0]?same[0].id:null);
@@ -920,6 +957,12 @@ V.addEventListener('click',e=>{
  if(b.tagName==='A')e.preventDefault();
  switch(a){
   case 'start': if(S.activeId){toast('Ya tienes una sesión abierta');return} startSession(b.dataset.day);break;
+  case 'startpast':{if(S.activeId){toast('Ya tienes una sesión abierta');return}
+   const ds=b.dataset.date||(document.getElementById('pastDate')||{}).value;
+   if(!ds||ds>=today()){toast('Elige una fecha anterior a hoy');return}
+   const dn=dayById(b.dataset.day);
+   if(!confirm('¿Apuntar '+dn.name+' del '+fmtD(ds)+'?'))return;
+   startSession(b.dataset.day,ds);break}
   case 'toggle': open.has(b.dataset.ex)?open.delete(b.dataset.ex):open.add(b.dataset.ex);render();break;
   case 'tech': techOpen.has(b.dataset.ex)?techOpen.delete(b.dataset.ex):techOpen.add(b.dataset.ex);render();break;
   case 'chk': checkSet(b.closest('.set'));break;
@@ -962,7 +1005,7 @@ const RESEARCH = `
 <li><b>Cuádriceps controlado:</b> sin sentadilla ni prensa. Solo 2 series de búlgara con el tronco inclinado. Para mantener músculo hace falta mucho menos volumen que para ganarlo (Bickel 2011, en jóvenes).</li>
 <li><b>Isquios moderados:</b> trabajan en los RDL (que también son de glúteo) + 2 series de curl sentado. Desarrollar isquios no impide desarrollar glúteo: comparten trabajo en la bisagra.</li>
 <li><b>Frecuencia 2×/semana para glúteo:</b> con el mismo volumen, la frecuencia apenas cambia la hipertrofia (Schoenfeld 2019). Sirve para repartir el volumen y que cada sesión sea de calidad.</li>
-<li><b>Mar–Mié–Vie:</b> 72 h entre las dos piernas. Torso el miércoles no interfiere. Si solo puede Mar–Mié–Jue, Pierna B pasa a versión ligera (48 h).</li>
+<li><b>Mar–Mié–Vie:</b> 72 h entre las dos piernas. El tren superior del miércoles no interfiere. Si solo puede Mar–Mié–Jue, Pierna B pasa a versión ligera (48 h).</li>
 <li><b>Primer ejercicio:</b> martes hip thrust (el más cargable y estable: ideal para la sobrecarga progresiva). Viernes el RDL unilateral de tu foto, que es el que más pierde si se hace con fatiga (equilibrio y técnica).</li>
 </ul></details>
 <details><summary>Cosas de tu planteamiento que he corregido</summary>
