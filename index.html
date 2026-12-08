@@ -345,10 +345,11 @@ const PROGRAM = {
   {id:'B',name:'Pierna B',short:'Pierna B',goal:'Hip thrust en más repeticiones, cuádriceps de mantenimiento (prensa), glúteo en estiramiento (RDL unilateral sobre banco), aductores, hiperextensión y remate de abductora.',warm:'8 min: bici + 2 series de aproximación del hip thrust.',
    items:[slot('ht',3,10,15,1,1,120,[2,0,1,2]),slot('lp',3,8,12,1,2,120,[3,0,1,0]),slot('slrdl',3,8,12,1,2,75,[3,1,1,0]),slot('add',2,10,15,1,1,75,[2,1,1,1],{acc:true}),slot('hyp',2,12,15,1,1,75,[2,1,1,1],{acc:true}),slot('abd',1,15,25,0,0,0,[2,1,1,1],{fail:true})]}
  ],
- // Mar-Mié-Jue: B pasa a "ligera" (48 h tras A)
- light:{B:{ht:{sets:2},lp:{sets:2},hyp:{sets:2},slrdl:{rirLo:2,rirHi:3}}}
+ // Semanas de 4 días (Mar A, Mié U, Jue B, Sáb A): las piernas van en versión ligera (48 h entre ellas)
+ light:{A:{ht:{sets:2},rdl:{sets:2}},B:{ht:{sets:2},lp:{sets:2},hyp:{sets:2},slrdl:{rirLo:2,rirHi:3}}}
 };
-const SCHED = {TMV:{2:'A',3:'U',5:'B'},TMJ:{2:'A',3:'U',4:'B'}};
+const SCHED = {TMV:{2:'A',3:'U',5:'B'},X4:{2:'A',3:'U',4:'B',6:'A'}};
+function schedFor(ds){return (S.settings.x4Weeks||[]).includes(isoWeek(ds||today()))?'X4':'TMV'}
 const DAYN=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 
 /* ================== ESTADO ================== */
@@ -359,13 +360,15 @@ function today(){return ymd(new Date())}
 function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function parseD(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
 function fmtD(s){const d=parseD(s);return DAYN[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)}
-function defaults(){return {v:APP_VERSION,name:'',settings:{sched:'TMV',blockStart:null,lastExport:null,deloadWeek:null},exercises:clone(EX),program:clone(PROGRAM),sessions:[],measures:[],activeId:null,u:Date.now()}}
+function defaults(){return {v:APP_VERSION,name:'',settings:{sched:'TMV',x4Weeks:[],blockStart:null,lastExport:null,deloadWeek:null},exercises:clone(EX),program:clone(PROGRAM),sessions:[],measures:[],activeId:null,u:Date.now()}}
 function migrate(s){
  if(!s||typeof s!=='object')return defaults();
  const d=defaults();
  for(const k of Object.keys(d)) if(s[k]===undefined) s[k]=d[k];
  for(const k of Object.keys(d.settings)) if(s.settings[k]===undefined) s.settings[k]=d.settings[k];
  for(const id of Object.keys(EX)) if(!s.exercises[id]) s.exercises[id]=clone(EX[id]);
+ if(s.settings.sched!=='TMV') s.settings.sched='TMV';
+ if(s.settings.blockStart&&(s.settings.blockStart<'2020-01-01'||s.settings.blockStart>ymd(new Date()))) s.settings.blockStart=null;
  if((s.v||1)<4){ s.program=clone(PROGRAM); for(const id of ['slrdl','lp','add','abd','inc','fp','pushd','curl','crow','dcurl','lr']) s.exercises[id]=clone(EX[id]); }
  s.v=APP_VERSION; return s;
 }
@@ -461,7 +464,7 @@ function phase(dateStr){const w=blockWeek(dateStr);if(!S.settings.blockStart)ret
 function dayById(id){return S.program.days.find(d=>d.id===id)}
 function rxFor(day,item,dateStr){
  let rx=Object.assign({},item);
- if(S.settings.sched==='TMJ'&&S.program.light&&S.program.light[day.id]&&S.program.light[day.id][item.ex]) Object.assign(rx,S.program.light[day.id][item.ex]);
+ if(schedFor(dateStr)==='X4'&&day.id!=='U'&&S.program.light&&S.program.light[day.id]&&S.program.light[day.id][item.ex]) Object.assign(rx,S.program.light[day.id][item.ex]);
  if(isDeload(dateStr)){rx.sets=Math.max(1,Math.ceil(rx.sets/2));rx.rirLo=Math.min(4,rx.rirLo+2);rx.rirHi=Math.min(5,rx.rirHi+2);rx.deload=true}
  return rx;
 }
@@ -535,14 +538,14 @@ function toast(m){const t=document.createElement('div');t.className='toast';t.te
 function setTab(t){tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));render();window.scrollTo(0,0)}
 function render(){({hoy:renderHoy,prog:renderProg,plan:renderPlan,datos:renderDatos})[tab]()}
 function activeSession(){return S.sessions.find(s=>s.id===S.activeId)||null}
-function plannedDay(dateStr){const d=parseD(dateStr).getDay();return SCHED[S.settings.sched][d]||null}
+function plannedDay(dateStr){const d=parseD(dateStr).getDay();return SCHED[schedFor(dateStr)][d]||null}
 
 /* ---------- HOY ---------- */
 let weekOff=0;
 function weekStrip(){
  const now=parseD(today()), mon=new Date(now); mon.setDate(now.getDate()-((now.getDay()+6)%7)+7*weekOff);
  let h='<div class="row" style="margin-top:6px"><button class="btn sm ghost" data-act="wk" data-v="-1" aria-label="Semana anterior">‹</button><small class="sp" style="text-align:center">'+(weekOff?'Semana del '+mon.getDate()+'/'+(mon.getMonth()+1):'Esta semana')+' · toca un día pasado para apuntarlo</small><button class="btn sm ghost" data-act="wk" data-v="1" aria-label="Semana siguiente"'+(weekOff>=0?' disabled':'')+'>›</button></div><div class="week">';
- for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);const ds=ymd(d);const pd=SCHED[S.settings.sched][d.getDay()];
+ for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);const ds=ymd(d);const pd=plannedDay(ds);
   const done=S.sessions.some(s=>s.date===ds&&s.done);
   const past=ds<today(), miss=pd&&!done&&past&&!S.sessions.some(s=>s.date===ds);
   h+='<div class="'+(pd?'tr ':'')+(ds===today()?'td ':'')+(done?'dn ':'')+(miss?'miss':'')+'"'+(past?' data-act="pickpast" data-date="'+ds+'" style="cursor:pointer"':'')+'><b>'+DAYN[d.getDay()]+'</b>'+(pd?dayById(pd).short.replace('Pierna ','P. '):'—')+'</div>'}
@@ -561,7 +564,7 @@ function renderHoy(){
  const dl=deloadSignal(); if(dl&&!isDeload(td)) h+='<div class="banner warn">'+dl+' <button class="btn sm" data-act="deload-on">Activar descarga esta semana</button></div>';
  if(pd){
   const day=dayById(pd); const doneToday=S.sessions.find(s=>s.date===td&&s.dayId===pd&&s.done);
-  h+='<div class="card"><div class="row"><div class="sp"><small>HOY TOCA</small><h2 style="margin:2px 0">'+DAYN[parseD(td).getDay()].toUpperCase()+' — '+esc(day.name.toUpperCase())+'</h2></div><span class="chip">≈ '+estDuration(day)+' min</span></div><p class="mu">'+esc(day.goal)+'</p>'+(isDeload(td)?'<span class="chip warn">Semana de descarga</span> ':'')+(S.settings.sched==='TMJ'&&pd==='B'?'<span class="chip">Versión ligera (48 h tras Pierna A)</span>':'')+
+  h+='<div class="card"><div class="row"><div class="sp"><small>HOY TOCA</small><h2 style="margin:2px 0">'+DAYN[parseD(td).getDay()].toUpperCase()+' — '+esc(day.name.toUpperCase())+'</h2></div><span class="chip">≈ '+estDuration(day)+' min</span></div><p class="mu">'+esc(day.goal)+'</p>'+(isDeload(td)?'<span class="chip warn">Semana de descarga</span> ':'')+(schedFor(td)==='X4'&&pd!=='U'?'<span class="chip">Versión ligera (semana de 4 días)</span>':'')+
    '<div style="margin-top:12px">'+(doneToday?'<div class="banner ok">Hecho hoy ✓</div>':'<button class="btn pri full" data-act="start" data-day="'+pd+'">Empezar '+esc(day.name)+'</button>')+'</div></div>';
  } else {
   const nx=nextSession(td);
@@ -574,7 +577,7 @@ function renderHoy(){
 }
 function nextSession(fromStr){
  const d=parseD(fromStr);
- for(let i=1;i<8;i++){const x=new Date(d);x.setDate(d.getDate()+i);const id=SCHED[S.settings.sched][x.getDay()];if(id)return DAYN[x.getDay()]+' · '+dayById(id).name}
+ for(let i=1;i<8;i++){const x=new Date(d);x.setDate(d.getDate()+i);const id=plannedDay(ymd(x));if(id)return DAYN[x.getDay()]+' · '+dayById(id).name}
  return null;
 }
 function deloadSignal(){
@@ -841,13 +844,14 @@ function measuresCard(){
 function renderPlan(){
  const td=today();
  let h='<h1>Programa</h1>';
- h+='<div class="card"><b>Bloque actual</b><p class="mu" style="font-size:13px">Semana 1 calibración → semanas 2–6 progresión → semana 7 descarga → enviar datos y ajustar.</p><div class="kv"><span>Inicio</span><span><input type="date" class="inp" id="bstart" value="'+(S.settings.blockStart||'')+'" style="padding:6px"></span><span>Ahora</span><span>'+(S.settings.blockStart?'Semana '+blockWeek(td)+' · '+phase(td):'Empieza con tu primera sesión')+'</span></div>';
- h+='<label class="f">Días de entrenamiento</label><div class="seg"><button class="'+(S.settings.sched==='TMV'?'on':'')+'" data-act="sched" data-v="TMV">Mar · Mié · Vie</button><button class="'+(S.settings.sched==='TMJ'?'on':'')+'" data-act="sched" data-v="TMJ">Mar · Mié · Jue</button></div><p class="mu" style="font-size:12px">Mar–Mié–Vie es lo mejor (72 h entre las dos piernas). Con Mar–Mié–Jue, Pierna B pasa a la versión ligera automáticamente.</p>';
+ h+='<div class="card"><b>Bloque actual</b><p class="mu" style="font-size:13px">Semana 1 calibración → semanas 2–6 progresión → semana 7 descarga → enviar datos y ajustar.</p><div class="kv"><span>Inicio</span><span class="row"><button class="btn sm" data-act="bshift" data-v="-7" aria-label="Una semana antes">‹</button><b class="sp" style="text-align:center">'+(S.settings.blockStart?fmtD(S.settings.blockStart)+'/'+S.settings.blockStart.slice(0,4):'—')+'</b><button class="btn sm" data-act="bshift" data-v="7" aria-label="Una semana después">›</button><button class="btn sm" data-act="bnow">Esta semana</button></span><span>Ahora</span><span>'+(S.settings.blockStart?'Semana '+blockWeek(td)+' · '+phase(td):'Empieza con tu primera sesión')+'</span></div>';
+ const x4=schedFor(td)==='X4';
+ h+='<label class="f">Esta semana entreno</label><div class="seg"><button class="'+(!x4?'on':'')+'" data-act="x4" data-v="0">3 días · Mar Mié Vie</button><button class="'+(x4?'on':'')+'" data-act="x4" data-v="1">4 días · Mar Mié Jue Sáb</button></div><p class="mu" style="font-size:12px">Lo normal: 3 días, con 72 h entre las dos piernas. En una semana de 4 días: Mar Pierna A · Mié Tren superior · Jue Pierna B · Sáb Pierna A, y las piernas van en versión ligera porque solo hay 48 h entre ellas. Se cambia solo para esta semana. Si un día no puede, puede hacer esa sesión el lunes desde Hoy → «¿Hoy entrenas otro día?».</p>';
  h+='<div class="row" style="margin-top:6px"><span class="sp">Descarga esta semana</span><button class="btn sm '+(S.settings.deloadWeek===isoWeek(td)?'pri':'')+'" data-act="deload-toggle">'+(S.settings.deloadWeek===isoWeek(td)?'Activada':'Activar')+'</button></div></div>';
  // editor
  for(const day of S.program.days){
   h+='<div class="card"><div class="row"><h2 class="sp" style="margin:0">'+esc(day.name)+'</h2><span class="chip">≈ '+estDuration(day)+' min</span></div><p class="mu" style="font-size:13px">'+esc(day.goal)+'</p>';
-  day.items.forEach((it,i)=>{const ex=S.exercises[it.ex];h+='<div class="list-item"><div class="sp"><b>'+(i+1)+'. '+esc(ex.name)+'</b><br><small>'+it.sets+' × '+it.repMin+'–'+it.repMax+' · RIR '+it.rirLo+(it.rirHi!==it.rirLo?'–'+it.rirHi:'')+' · '+fmtRest(it.rest)+' · tempo '+it.tempo.join('-')+(it.acc?' · accesorio':'')+(it.ss?' · superserie':'')+'</small></div><button class="btn sm ghost" data-act="mv" data-day="'+day.id+'" data-i="'+i+'" data-d="-1">↑</button><button class="btn sm ghost" data-act="mv" data-day="'+day.id+'" data-i="'+i+'" data-d="1">↓</button><button class="btn sm" data-act="edit" data-day="'+day.id+'" data-i="'+i+'">✎</button></div>'});
+  day.items.forEach((it,i)=>{const ex=S.exercises[it.ex];h+='<div class="list-item"><div class="sp"><b>'+(i+1)+'. '+esc(ex.name)+'</b><br><small>'+it.sets+' × '+it.repMin+'–'+it.repMax+' · RIR '+it.rirLo+(it.rirHi!==it.rirLo?'–'+it.rirHi:'')+' · '+fmtRest(it.rest)+' · tempo '+it.tempo.join('-')+(it.acc?' · accesorio':'')+(it.ss?' · superserie':'')+'</small></div><button class="btn sm ghost" data-act="mv" data-day="'+day.id+'" data-i="'+i+'" data-d="-1">↑&#xFE0E;</button><button class="btn sm ghost" data-act="mv" data-day="'+day.id+'" data-i="'+i+'" data-d="1">↓&#xFE0E;</button><button class="btn sm" data-act="edit" data-day="'+day.id+'" data-i="'+i+'">✎&#xFE0E;</button></div>'});
   h+='<button class="btn sm" style="margin-top:8px" data-act="addex" data-day="'+day.id+'">+ Añadir ejercicio</button></div>';
  }
  h+='<p class="mu" style="font-size:12px;text-align:center">Cambiar o quitar un ejercicio NO borra su historial. <a href="#" data-act="resetprog">Restaurar el programa original</a></p>';
@@ -907,7 +911,7 @@ function summaryText(){
  const done=sessionsSorted().filter(s=>s.done).reverse();
  const L=[];
  L.push('RESUMEN ENTRENO — '+(S.name||'(sin nombre)')+' — generado '+new Date().toLocaleString('es-ES'));
- L.push('Bloque iniciado: '+(S.settings.blockStart||'—')+' · semana actual '+blockWeek()+' ('+phase()+') · horario '+(S.settings.sched==='TMV'?'Mar-Mié-Vie':'Mar-Mié-Jue'));
+ L.push('Bloque iniciado: '+(S.settings.blockStart||'—')+' · semana actual '+blockWeek()+' ('+phase()+') · horario Mar-Mié-Vie'+((S.settings.x4Weeks||[]).length?' · semanas de 4 días (Mar-Mié-Jue-Sáb): '+S.settings.x4Weeks.join(', '):''));
  L.push('Sesiones completadas: '+done.length+(done.length?' (de '+done[0].date+' a '+done[done.length-1].date+')':''));
  const avg=k=>{const v=done.map(s=>num(k==='perf'?s.perf:s.checkin[k])).filter(x=>x!=null&&x>0);return v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1):'–'};
  L.push('Media check-in → sueño '+avg('sleep')+' h · energía '+avg('energy')+'/5 · fatiga '+avg('fatigue')+'/5 · sensación '+avg('feel')+'/5 · rendimiento '+avg('perf')+'/5');
@@ -1034,6 +1038,9 @@ V.addEventListener('click',e=>{
   case 'deload-on': S.settings.deloadWeek=isoWeek(today());save();render();toast('Descarga activada esta semana');break;
   case 'deload-toggle': S.settings.deloadWeek=S.settings.deloadWeek===isoWeek(today())?null:isoWeek(today());save();render();break;
   case 'sched': S.settings.sched=b.dataset.v;save();render();break;
+  case 'x4':{const w=isoWeek(today());let a=(S.settings.x4Weeks||[]).filter(x=>x!==w);if(b.dataset.v==='1')a.push(w);S.settings.x4Weeks=a;save();render();break}
+  case 'bshift':{const base=S.settings.blockStart||isoWeek(today());const n=addDays(base,Number(b.dataset.v));if(n>today()){toast('No puede empezar en el futuro');return}S.settings.blockStart=n;save();render();break}
+  case 'bnow': S.settings.blockStart=isoWeek(today());save();render();toast('Bloque empieza esta semana');break;
   case 'mv':{const day=dayById(b.dataset.day),i=+b.dataset.i,j=i+Number(b.dataset.d);if(j<0||j>=day.items.length)return;[day.items[i],day.items[j]]=[day.items[j],day.items[i]];save();render();break}
   case 'edit': editSheet(b.dataset.day,+b.dataset.i);break;
   case 'addex': addExSheet(b.dataset.day);break;
@@ -1062,7 +1069,7 @@ const RESEARCH = `
 <li><b>Cuádriceps controlado:</b> sin sentadilla ni prensa. Solo 2 series de búlgara con el tronco inclinado. Para mantener músculo hace falta mucho menos volumen que para ganarlo (Bickel 2011, en jóvenes).</li>
 <li><b>Isquios moderados:</b> trabajan en los RDL (que también son de glúteo) + 2 series de curl sentado. Desarrollar isquios no impide desarrollar glúteo: comparten trabajo en la bisagra.</li>
 <li><b>Frecuencia 2×/semana para glúteo:</b> con el mismo volumen, la frecuencia apenas cambia la hipertrofia (Schoenfeld 2019). Sirve para repartir el volumen y que cada sesión sea de calidad.</li>
-<li><b>Mar–Mié–Vie:</b> 72 h entre las dos piernas. El tren superior del miércoles no interfiere. Si solo puede Mar–Mié–Jue, Pierna B pasa a versión ligera (48 h).</li>
+<li><b>Mar–Mié–Vie:</b> 72 h entre las dos piernas. El tren superior del miércoles no interfiere. Algunas semanas, 4 días (Mar A · Mié tren superior · Jue B · Sáb A) con las piernas en versión ligera. Nunca 3 días seguidos.</li>
 <li><b>Primer ejercicio:</b> martes hip thrust (el más cargable y estable: ideal para la sobrecarga progresiva). Viernes el RDL unilateral de tu foto, que es el que más pierde si se hace con fatiga (equilibrio y técnica).</li>
 </ul></details>
 <details><summary>Cosas de tu planteamiento que he corregido</summary>
