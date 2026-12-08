@@ -49,6 +49,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .week .tr{border-color:var(--ac)}
 .week .td{background:var(--tx);color:var(--bg)}
 .week .td b{color:var(--bg)}
+.week .now{outline:2px solid var(--tx);outline-offset:-4px}
+.banner.red{background:#d32f2f;color:#fff}
+.banner.red .btn{background:#fff;color:#000;border-color:#fff}
 .week .miss{border-style:dashed;cursor:pointer}
 .week .miss::after{content:"+";display:block;font-size:14px;font-weight:700;line-height:1;color:var(--tx)}
 .week .dn b::after{content:" ✓";color:var(--ok)}
@@ -545,21 +548,21 @@ function activeSession(){return S.sessions.find(s=>s.id===S.activeId)||null}
 function plannedDay(dateStr){const d=parseD(dateStr).getDay();return SCHED[schedFor(dateStr)][d]||null}
 
 /* ---------- HOY ---------- */
-let weekOff=0, homeView=false;
+let weekOff=0, homeView=false, selDate=null;
 function weekStrip(){
  const now=parseD(today()), mon=new Date(now); mon.setDate(now.getDate()-((now.getDay()+6)%7)+7*weekOff);
- let h='<div class="row" style="margin-top:6px"><button class="btn sm ghost" data-act="wk" data-v="-1" aria-label="Semana anterior">‹</button><small class="sp" style="text-align:center">'+(weekOff?'Semana del '+mon.getDate()+'/'+(mon.getMonth()+1):'Esta semana')+' · toca un día pasado para apuntarlo</small><button class="btn sm ghost" data-act="wk" data-v="1" aria-label="Semana siguiente"'+(weekOff>=0?' disabled':'')+'>›</button></div><div class="week">';
+ let h='<div class="row" style="margin-top:6px"><button class="btn sm ghost" data-act="wk" data-v="-1" aria-label="Semana anterior">‹</button><small class="sp" style="text-align:center">'+(weekOff?'Semana del '+mon.getDate()+'/'+(mon.getMonth()+1):'Esta semana')+' · toca cualquier día</small><button class="btn sm ghost" data-act="wk" data-v="1" aria-label="Semana siguiente"'+''+'>›</button></div><div class="week">';
  for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);const ds=ymd(d);const pd=plannedDay(ds);
   const done=S.sessions.some(s=>s.date===ds&&s.done);
-  const past=ds<today(), miss=pd&&!done&&past&&!S.sessions.some(s=>s.date===ds);
-  h+='<div class="'+(pd?'tr ':'')+(ds===today()?'td ':'')+(done?'dn ':'')+(miss?'miss':'')+'"'+((past||(ds===today()&&done))?' data-act="pickpast" data-date="'+ds+'" style="cursor:pointer"':'')+'><b>'+DAYN[d.getDay()]+'</b>'+(pd?dayById(pd).short.replace('Pierna ','P. '):'—')+'</div>'}
+  const sel=selDate||today(), past=ds<today(), miss=pd&&!done&&past&&!S.sessions.some(s=>s.date===ds);
+  h+='<div class="'+(pd?'tr ':'')+(ds===sel?'td ':'')+(ds===today()&&ds!==sel?'now ':'')+(done?'dn ':'')+(miss?'miss':'')+'" data-act="selday" data-date="'+ds+'" style="cursor:pointer"><b>'+DAYN[d.getDay()]+'</b>'+(pd?dayById(pd).short.replace('Pierna ','P. '):'—')+'</div>'}
  return h+'</div>';
 }
 function renderHoy(){
  const a=activeSession();
  if(a&&!homeView){renderSession(a);return}
- const td=today(), pd=plannedDay(td);
- let h='<div class="row"><div class="sp"><small>'+fmtD(td)+(S.settings.blockStart?' · Semana '+blockWeek(td)+' · '+phase(td):'')+'</small><h1>'+(S.name?'Hola, '+esc(S.name):'Hola, Rosita')+'</h1></div><img class="avatar" src="avatar.png" alt=""></div>';
+ const td=selDate||today(), pd=plannedDay(td), other=td!==today();
+ let h=(other?'<div class="banner red row"><span class="sp"><b>Estás viendo el '+fmtD(td)+'</b>, no es hoy.</span><button class="btn sm" data-act="gotoday">Volver a hoy</button></div>':'')+'<div class="row"><div class="sp"><small>'+fmtD(td)+(S.settings.blockStart?' · Semana '+blockWeek(td)+' · '+phase(td):'')+'</small><h1>'+(S.name?'Hola, '+esc(S.name):'Hola, Rosita')+'</h1></div><img class="avatar" src="avatar.png" alt=""></div>';
  if(a) h+='<div class="banner ac"><b>Sesión a medias:</b> '+esc(dayById(a.dayId)?dayById(a.dayId).name:'')+' ('+fmtD(a.date)+'). <button class="btn sm pri" data-act="resume">Continuar</button></div>';
  h+=weekStrip();
  const w=blockWeek(td);
@@ -569,14 +572,14 @@ function renderHoy(){
  const dl=deloadSignal(); if(dl&&!isDeload(td)) h+='<div class="banner warn">'+dl+' <button class="btn sm" data-act="deload-on">Activar descarga esta semana</button></div>';
  if(pd){
   const day=dayById(pd); const doneToday=S.sessions.find(s=>s.date===td&&s.dayId===pd&&s.done);
-  h+='<div class="card"><div class="row"><div class="sp"><small>HOY TOCA</small><h2 style="margin:2px 0">'+DAYN[parseD(td).getDay()].toUpperCase()+' — '+esc(day.name.toUpperCase())+'</h2></div><span class="chip">≈ '+estDuration(day)+' min</span></div>'+(isDeload(td)?'<span class="chip warn">Semana de descarga</span> ':'')+(schedFor(td)==='X4'&&pd!=='U'?'<span class="chip">Versión ligera (semana de 4 días)</span>':'')+
-   objList(day,td)+'<div style="margin-top:12px">'+(doneToday?'<div class="banner ok row"><span class="sp">Hecho hoy ✓</span><button class="btn sm" data-act="pickpast" data-date="'+td+'">Editar / eliminar</button></div>':'<button class="btn pri full" data-act="start" data-day="'+pd+'">Empezar '+esc(day.name)+'</button>')+'</div></div>';
+  h+='<div class="card"><div class="row"><div class="sp"><small>'+(other?'ESE DÍA TOCA':'HOY TOCA')+'</small><h2 style="margin:2px 0">'+DAYN[parseD(td).getDay()].toUpperCase()+' — '+esc(day.name.toUpperCase())+'</h2></div><span class="chip">≈ '+estDuration(day)+' min</span></div>'+(isDeload(td)?'<span class="chip warn">Semana de descarga</span> ':'')+(schedFor(td)==='X4'&&pd!=='U'?'<span class="chip">Versión ligera (semana de 4 días)</span>':'')+
+   objList(day,td)+'<div style="margin-top:12px">'+(doneToday?'<div class="banner ok row"><span class="sp">'+(other?'Apuntado ✓':'Hecho hoy ✓')+'</span><button class="btn sm" data-act="pickpast" data-date="'+td+'">Editar / eliminar</button></div>':'<button class="btn pri full" data-act="start" data-day="'+pd+'" data-date="'+td+'">'+(td<today()?'Apuntar ':'Empezar ')+esc(day.name)+'</button>')+'</div></div>';
  } else {
   const nx=nextSession(td);
-  h+='<div class="card"><small>HOY</small><h2 style="margin:2px 0">Descanso</h2><p class="mu">Recuperar también es entrenar. '+(nx?'Próximo: <b>'+nx+'</b>.':'')+'</p></div>';
+  h+='<div class="card"><small>'+(other?'ESE DÍA':'HOY')+'</small><h2 style="margin:2px 0">Descanso</h2>'+(S.sessions.some(x=>x.date===td&&x.done)?'<button class="btn sm" data-act="pickpast" data-date="'+td+'">Ver / editar lo apuntado</button>':'')+'<p class="mu">Recuperar también es entrenar. '+(nx?'Próximo: <b>'+nx+'</b>.':'')+'</p></div>';
  }
  { const x4=schedFor(td)==='X4'; h+='<div class="card"><small>ESTA SEMANA ENTRENO</small><div class="seg" style="margin-top:8px"><button class="'+(!x4?'on':'')+'" data-act="x4" data-v="0">3 días</button><button class="'+(x4?'on':'')+'" data-act="x4" data-v="1">4 días</button></div></div>'; }
- h+='<div class="card"><small>¿Hoy entrenas otro día?</small><div class="seg" style="margin-top:8px">'+S.program.days.map(d=>'<button data-act="start" data-day="'+d.id+'">'+esc(d.short)+'</button>').join('')+'</div><p class="mu" style="font-size:12px;margin-top:8px">Si un día no puedes, haz la sesión otro día; la app sigue la secuencia A → Tren superior → B.</p></div>';
+ h+='<div class="card"><small>'+(other?'¿Ese día hiciste otra sesión?':'¿Hoy entrenas otro día?')+'</small><div class="seg" style="margin-top:8px">'+S.program.days.map(d=>'<button data-act="start" data-day="'+d.id+'" data-date="'+td+'">'+esc(d.short)+'</button>').join('')+'</div><p class="mu" style="font-size:12px;margin-top:8px">Si un día no puedes, haz la sesión otro día; la app sigue la secuencia A → Tren superior → B.</p></div>';
  const last=sessionsSorted().find(s=>s.done);
  if(last) h+='<div class="card"><small>ÚLTIMA SESIÓN</small><div class="row" style="margin-top:4px"><b class="sp">'+esc(dayById(last.dayId)?dayById(last.dayId).name:last.dayId)+'</b><span class="mu">'+fmtD(last.date)+'</span></div>'+(last.status?'<p class="mu">Día '+({up:'bueno',norm:'normal',low:'bajo'}[last.status])+(last.perf?' · rendimiento '+last.perf+'/5':'')+'</p>':'')+'</div>';
  V.innerHTML=h;
@@ -639,8 +642,8 @@ function renderSession(s){
  const pr=sessionProgress(s), ci=s.checkin;
  const ciDone=ci.energy&&ci.fatigue&&ci.feel&&num(ci.sleep)!=null;
  let h='<button class="btn sm ghost" data-act="back" style="margin:2px 0 6px">‹ Volver</button><div class="row"><div class="sp"><small>'+fmtD(s.date)+' · '+(S.settings.blockStart?'Semana '+blockWeek(s.date)+' · '+phase(s.date):'')+'</small><h1>'+esc(day.name)+'</h1></div><span class="chip">≈ '+(day.items?estDuration(day):'')+' min</span></div>';
- if(s.past) h+='<div class="banner ac"><b>Apuntando el entreno del '+fmtD(s.date)+'.</b> Pon el peso y las reps que hiciste y marca ✓ cada serie. Cuando acabes, pulsa <b>Terminar</b>. <button class="btn sm ghost" data-act="discard">Cancelar</button></div>';
- else if(s.date!==today()) h+='<div class="banner warn">Sesión del '+fmtD(s.date)+' sin terminar. <button class="btn sm" data-act="finish-open">Terminar</button> <button class="btn sm ghost" data-act="discard">Descartar</button></div>';
+ if(s.date!==today()) h+='<div class="banner red"><b>Es el '+fmtD(s.date)+', no hoy.</b> Lo que apuntes se guarda en ese día. <button class="btn sm ghost" data-act="discard">Cancelar</button></div>';
+ else if(false) h+='<div class="banner warn">Sesión del '+fmtD(s.date)+' sin terminar. <button class="btn sm" data-act="finish-open">Terminar</button> <button class="btn sm ghost" data-act="discard">Descartar</button></div>';
  h+='<div class="row"><div class="sp bar"><i style="width:'+(pr.tot?pr.dn/pr.tot*100:0)+'%"></i></div><small>'+pr.dn+'/'+pr.tot+' series</small></div>';
  // check-in
  if(!s.past){
@@ -1035,10 +1038,12 @@ V.addEventListener('click',e=>{
  const a=b.dataset.act, s=activeSession();
  if(b.tagName==='A')e.preventDefault();
  switch(a){
-  case 'start': if(S.activeId){toast('Ya tienes una sesión abierta');return} startSession(b.dataset.day);break;
+  case 'start': if(S.activeId){toast('Ya tienes una sesión abierta');return} startSession(b.dataset.day,b.dataset.date||today());break;
+  case 'selday': selDate=b.dataset.date===today()?null:b.dataset.date;render();break;
+  case 'gotoday': selDate=null;weekOff=0;render();window.scrollTo(0,0);break;
   case 'back':{if(s&&sessionProgress(s).dn===0){S.sessions=S.sessions.filter(x=>x.id!==s.id);S.activeId=null;save()}else homeView=true;stopTimer();render();window.scrollTo(0,0);break}
   case 'resume': homeView=false;render();window.scrollTo(0,0);break;
-  case 'wk': weekOff=Math.min(0,weekOff+Number(b.dataset.v));render();break;
+  case 'wk': weekOff=weekOff+Number(b.dataset.v);render();break;
   case 'pickpast':{if(S.activeId){toast('Ya tienes una sesión abierta');return}
    dayModal(b.dataset.date);break}
   case 'startpast':{if(S.activeId){toast('Ya tienes una sesión abierta');return}
@@ -1061,7 +1066,7 @@ V.addEventListener('click',e=>{
   case 'deload-on': S.settings.deloadWeek=isoWeek(today());save();render();toast('Descarga activada esta semana');break;
   case 'deload-toggle': S.settings.deloadWeek=S.settings.deloadWeek===isoWeek(today())?null:isoWeek(today());save();render();break;
   case 'sched': S.settings.sched=b.dataset.v;save();render();break;
-  case 'x4':{const w=isoWeek(today());let a=(S.settings.x4Weeks||[]).filter(x=>x!==w);if(b.dataset.v==='1')a.push(w);S.settings.x4Weeks=a;save();render();break}
+  case 'x4':{const w=isoWeek(selDate||today());let a=(S.settings.x4Weeks||[]).filter(x=>x!==w);if(b.dataset.v==='1')a.push(w);S.settings.x4Weeks=a;save();render();break}
   case 'bshift':{const base=S.settings.blockStart||isoWeek(today());const n=addDays(base,Number(b.dataset.v));if(n>today()){toast('No puede empezar en el futuro');return}S.settings.blockStart=n;save();render();break}
   case 'bnow': S.settings.blockStart=isoWeek(today());save();render();toast('Bloque empieza esta semana');break;
   case 'mv':{const day=dayById(b.dataset.day),i=+b.dataset.i,j=i+Number(b.dataset.d);if(j<0||j>=day.items.length)return;[day.items[i],day.items[j]]=[day.items[j],day.items[i]];save();render();break}
