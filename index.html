@@ -152,7 +152,7 @@ th{color:var(--mu);font-weight:600}
 <script>
 "use strict";
 /* ================== CONTENIDO DEL PROGRAMA ================== */
-const APP_VERSION = 5;
+const APP_VERSION = 6;
 const MUSC = {gm:'Glúteo mayor',gmed:'Glúteo medio/menor',quad:'Cuádriceps',ham:'Isquios',upback:'Espalda alta',rear:'Deltoide posterior',er:'Rotadores externos',lat:'Dorsal',chest:'Pectoral',bic:'Bíceps',tri:'Tríceps',lumbar:'Lumbar',add:'Aductores',side:'Deltoides lateral'};
 
 const EX = {
@@ -294,7 +294,7 @@ const EX = {
  add:{name:'Aductora en máquina',icon:'addu',inc:5,uni:false,
   p:'Aductores (sobre todo aductor mayor)',s:'—',
   vol:{add:1},
-  why:'El aductor mayor también extiende la cadera y da volumen a la parte interna y alta del muslo, justo debajo del glúteo. Un ejercicio en cada día de pierna, 2 series.',
+  why:'El aductor mayor también extiende la cadera y da volumen a la parte interna y alta del muslo, justo debajo del glúteo. Un ejercicio en cada día de pierna.',
   cues:['Espalda apoyada y cadera atrás en el asiento.','Cierra apretando las piernas, 1 s juntas.','Vuelve en 2–3 s hasta notar el estiramiento en la parte interna, sin que las placas toquen.'],
   rom:'De la apertura máxima cómoda (estirado) a piernas juntas.',
   err:['Rebotar en la apertura.','Abrir más de lo que permite tu cadera.','Soltar el peso en la vuelta.'],
@@ -341,8 +341,8 @@ const EX = {
 function slot(ex,sets,repMin,repMax,rirLo,rirHi,rest,tempo,extra){return Object.assign({ex,sets,repMin,repMax,rirLo,rirHi,rest,tempo},extra||{})}
 const PROGRAM = {
  days:[
-  {id:'A',name:'Pierna A',short:'Pierna A',goal:'Glúteo mayor (fuerte en hip thrust + estiramiento en RDL), cuádriceps controlado, isquios moderados, aductores y remate de abductora.',warm:'8 min: 5 min de bici o cinta + 2–3 series de aproximación del hip thrust (≈50 % × 8, 70 % × 5, 85 % × 2).',
-   items:[slot('ht',3,6,10,1,2,165,[2,0,1,1]),slot('rdl',3,6,10,2,2,150,[3,1,1,0]),slot('bss',2,8,12,2,2,90,[3,1,1,0]),slot('lc',2,10,15,1,1,90,[3,1,1,0],{acc:true}),slot('add',2,10,15,1,1,75,[2,1,1,1],{acc:true}),slot('abd',1,15,25,0,0,0,[2,1,1,1],{fail:true})]},
+  {id:'A',name:'Pierna A',short:'Pierna A',goal:'Glúteo mayor (fuerte en hip thrust + estiramiento en RDL), cuádriceps controlado, aductores y remate de abductora.',warm:'8 min: 5 min de bici o cinta + 2–3 series de aproximación del hip thrust (≈50 % × 8, 70 % × 5, 85 % × 2).',
+   items:[slot('ht',3,6,10,1,2,165,[2,0,1,1]),slot('rdl',3,6,10,2,2,150,[3,1,1,0]),slot('bss',2,8,12,2,2,90,[3,1,1,0]),slot('add',3,10,15,1,1,75,[2,1,1,1],{acc:true}),slot('abd',1,15,25,0,0,0,[2,1,1,1],{fail:true})]},
   {id:'U',name:'Tren superior',short:'Tren sup.',goal:'Espalda alta y deltoides posterior sin ensanchar el dorsal, pectoral superior, hombro lateral y brazos.',warm:'5–6 min: rotaciones de hombro con banda + 2 series ligeras de remo.',
    items:[slot('crow',3,8,12,1,2,120,[2,1,1,1]),slot('inc',3,6,10,1,2,150,[3,1,1,0]),slot('fp',3,12,20,1,1,60,[2,0,1,1]),slot('dcurl',3,8,12,1,1,75,[3,0,1,1]),slot('lr',4,12,20,0,1,60,[2,0,1,0]),slot('pushd',3,10,15,1,1,60,[2,0,1,1],{ss:'Polea'}),slot('curl',3,10,15,1,1,60,[2,0,1,1],{ss:'Polea'})]},
   {id:'B',name:'Pierna B',short:'Pierna B',goal:'Hip thrust en más repeticiones, cuádriceps de mantenimiento (prensa), glúteo en estiramiento (RDL unilateral sobre banco), aductores, hiperextensión y remate de abductora.',warm:'8 min: bici + 2 series de aproximación del hip thrust.',
@@ -372,6 +372,7 @@ function migrate(s){
  for(const id of Object.keys(EX)) if(!s.exercises[id]) s.exercises[id]=clone(EX[id]);
  if(s.settings.sched!=='TMV') s.settings.sched='TMV';
  if(s.settings.blockStart&&(s.settings.blockStart<'2020-01-01'||s.settings.blockStart>ymd(new Date()))) s.settings.blockStart=null;
+ if((s.v||1)<6&&(s.v||1)>=5){ const dA=(s.program.days||[]).find(d=>d.id==='A'); if(dA){ dA.items=dA.items.filter(it=>it.ex!=='lc'); const a=dA.items.find(it=>it.ex==='add'); if(a) a.sets=3; dA.goal=PROGRAM.days[0].goal; } }
  if((s.v||1)<5){ s.program=clone(PROGRAM); for(const id of ['rdl','fp','slrdl']) s.exercises[id]=clone(EX[id]); }
  if((s.v||1)<4){ s.program=clone(PROGRAM); for(const id of ['slrdl','lp','add','abd','inc','fp','pushd','curl','crow','dcurl','lr']) s.exercises[id]=clone(EX[id]); }
  s.v=APP_VERSION; return s;
@@ -1123,7 +1124,7 @@ const RESEARCH = `
 <li><b>El volumen visible del glúteo lo da sobre todo el glúteo mayor.</b> Por eso ~17 series semanales efectivas van a extensión de cadera (hip thrust, RDL, RDL unilateral, búlgara, hiperextensión) y ~6 a abducción (glúteo medio/menor). La abductora mejora la parte lateral y superior, pero no sustituye a la extensión de cadera.</li>
 <li><b>Dos longitudes musculares:</b> hip thrust (tensión con el glúteo acortado) + RDL, RDL unilateral, búlgara e hiperextensión (tensión con el glúteo alargado).</li>
 <li><b>Cuádriceps controlado:</b> sin sentadilla ni prensa. Solo 2 series de búlgara con el tronco inclinado. Para mantener músculo hace falta mucho menos volumen que para ganarlo (Bickel 2011, en jóvenes).</li>
-<li><b>Isquios moderados:</b> trabajan en los RDL (que también son de glúteo) + 2 series de curl sentado. Desarrollar isquios no impide desarrollar glúteo: comparten trabajo en la bisagra.</li>
+<li><b>Isquios moderados:</b> trabajan en los RDL (que también son de glúteo). Desarrollar isquios no impide desarrollar glúteo: comparten trabajo en la bisagra.</li>
 <li><b>Frecuencia 2×/semana para glúteo:</b> con el mismo volumen, la frecuencia apenas cambia la hipertrofia (Schoenfeld 2019). Sirve para repartir el volumen y que cada sesión sea de calidad.</li>
 <li><b>Mar–Mié–Vie:</b> 72 h entre las dos piernas. El tren superior del miércoles no interfiere. Algunas semanas, 4 días (Mar A · Mié tren superior · Jue B · Sáb A) con las piernas en versión ligera. Nunca 3 días seguidos.</li>
 <li><b>Primer ejercicio:</b> martes hip thrust (el más cargable y estable: ideal para la sobrecarga progresiva). Viernes el RDL unilateral de tu foto, que es el que más pierde si se hace con fatiga (equilibrio y técnica).</li>
